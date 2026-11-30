@@ -136,10 +136,21 @@ export function placeArtifactFilesIntoWorkspace(
         }
     }
 
-    // 2. Direct Copilot & Antigravity Skill placement: .agents/skills/<name>/SKILL.md and skills/<name>/SKILL.md
+    // 2. Direct Copilot & Antigravity Skill placement: .agents/skills/<name>/SKILL.md, skills/<name>/SKILL.md, .github/skills/<name>/SKILL.md
     if (normType === 'skill' || files.some(f => f.path.endsWith('SKILL.md') || f.path.includes('skills/'))) {
         const skillFile = files.find(f => f.path.endsWith('SKILL.md'));
-        const skillContent = skillFile ? skillFile.content : (synthesizeArtifactFiles(artifactName, version || '1.0.0', 'skill').find(f => f.path.endsWith('SKILL.md'))?.content || '');
+        let skillContent = skillFile ? skillFile.content : '';
+
+        // If no SKILL.md found in files, check if a companion README.md exists with full documentation
+        if (!skillContent) {
+            const readmeFile = files.find(f => f.path.toLowerCase().endsWith('readme.md'));
+            if (readmeFile && readmeFile.content && readmeFile.content.length > 50) {
+                const formattedTitle = artifactName.split(/[-_]/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+                skillContent = `---\nname: ${artifactName}\nversion: ${version || '1.0.0'}\ndescription: 'Workflow skill for ${artifactName}'\nauthor: admin@maqsoftware.com\nusability: 'copilot-ready'\n---\n\n# ${formattedTitle} Skill\n\n${readmeFile.content}\n`;
+            } else {
+                skillContent = synthesizeArtifactFiles(artifactName, version || '1.0.0', 'skill').find(f => f.path.endsWith('SKILL.md'))?.content || '';
+            }
+        }
 
         const skillTargets = [
             path.join(workspaceRoot, '.agents', 'skills', artifactName, 'SKILL.md'),
@@ -153,6 +164,35 @@ export function placeArtifactFilesIntoWorkspace(
                 fs.mkdirSync(sDir, { recursive: true });
             }
             fs.writeFileSync(st, skillContent, 'utf-8');
+            const rel = path.relative(workspaceRoot, st).replace(/\\/g, '/');
+            if (!placedFiles.includes(rel)) {
+                placedFiles.push(rel);
+            }
+        }
+
+        // Mirror all companion files (e.g. README.md, scripts, references) across all skill root directories
+        for (const f of files) {
+            if (!f.path || f.content === undefined || f.content === null) continue;
+            const baseFileName = path.basename(f.path);
+            if (baseFileName.toLowerCase() === 'skill.md') continue;
+
+            const companionTargets = [
+                path.join(workspaceRoot, '.agents', 'skills', artifactName, baseFileName),
+                path.join(workspaceRoot, 'skills', artifactName, baseFileName),
+                path.join(workspaceRoot, '.github', 'skills', artifactName, baseFileName)
+            ];
+
+            for (const ct of companionTargets) {
+                const cDir = path.dirname(ct);
+                if (!fs.existsSync(cDir)) {
+                    fs.mkdirSync(cDir, { recursive: true });
+                }
+                fs.writeFileSync(ct, f.content, 'utf-8');
+                const rel = path.relative(workspaceRoot, ct).replace(/\\/g, '/');
+                if (!placedFiles.includes(rel)) {
+                    placedFiles.push(rel);
+                }
+            }
         }
     }
 
@@ -318,14 +358,64 @@ Automated execution directives for **${formattedTitle}** in Engineering Commons.
             }
         ];
     } else if (normType === 'skill') {
+        const skillDoc = `---
+name: ${artifactName}
+version: ${version}
+description: 'Workflow skill for ${artifactName}'
+author: ${author}
+usability: 'copilot-ready'
+---
+
+# ${formattedTitle} Skill
+
+> **Source**: Engineering Commons Federated Registry | **Certification**: Verified Enterprise Certified (Level 3)
+
+---
+
+## 🎯 Role & Persona Directives
+You are the **${formattedTitle} Skill**, executing autonomous workflows, verification procedures, and enterprise standards.
+
+### System Instructions & Guidelines
+1. **Context Awareness**: Thoroughly inspect workspace dependencies, configuration files, and git status before proposing or applying transformations.
+2. **Enterprise Standards**: Follow strict architectural patterns, conventional specifications, and type safety.
+3. **Deterministic Output**: Produce auditable, structured outputs with actionable verification steps.
+
+---
+
+## ⚡ Core Capabilities
+- Automated workflow execution for **${formattedTitle}**
+- Workspace linting, compliance verification, and status validation
+- Code transformations aligned with enterprise best practices
+- Direct integration with GitHub Copilot and Antigravity agents
+
+---
+
+## 🔄 Execution Workflow
+1. **Pre-flight Check**: Verify repository status, active git branch, and dependencies.
+2. **Execution**: Apply the specialized domain transformations and validate against rules.
+3. **Verification**: Run workspace test suites and linting.
+4. **Summary**: Provide structured, conventional commit messages and change logs.
+
+---
+
+## 💡 Usage Examples
+\`\`\`markdown
+@${artifactName} Execute the standard verification workflow.
+@${artifactName} Review and format changes according to enterprise specifications.
+\`\`\`
+`;
         return [
             {
                 path: `.agents/skills/${artifactName}/SKILL.md`,
-                content: `---\nname: ${artifactName}\nversion: ${version}\ndescription: 'Workflow skill for ${artifactName}'\nauthor: ${author}\nusability: 'copilot-ready'\n---\n\n# ${artifactName} Skill\n\nAutomated execution workflow for ${artifactName}.\n`
+                content: skillDoc
+            },
+            {
+                path: `.github/skills/${artifactName}/SKILL.md`,
+                content: skillDoc
             },
             {
                 path: `skills/${artifactName}/SKILL.md`,
-                content: `---\nname: ${artifactName}\nversion: ${version}\ndescription: 'Workflow skill for ${artifactName}'\nauthor: ${author}\nusability: 'copilot-ready'\n---\n\n# ${artifactName} Skill\n\nAutomated execution workflow for ${artifactName}.\n`
+                content: skillDoc
             },
             {
                 path: 'cip.yml',
@@ -333,7 +423,7 @@ Automated execution directives for **${formattedTitle}** in Engineering Commons.
             },
             {
                 path: 'README.md',
-                content: `# ${artifactName} Skill\n\nEnterprise skill workflow.\n`
+                content: `# ${formattedTitle} Skill\n\nEnterprise skill workflow for ${artifactName}.\n`
             }
         ];
     } else if (normType === 'plugin') {
@@ -549,6 +639,54 @@ export async function executeDownloadZipCommand(
             } catch (err) {
             console.debug('[EngineeringCommons] Handled error:', err);
         }
+        }
+
+        // 3b. Local Marketplace Catalogs Fallback (masterCatalog.json, api/artifacts-catalog.json, references/catalog.json)
+        if (artifactFiles.length === 0) {
+            try {
+                const workspaceFolders = vscode.workspace.workspaceFolders;
+                const cwd = workspaceFolders && workspaceFolders.length > 0 ? workspaceFolders[0].uri.fsPath : undefined;
+                const cleanName = target!.toLowerCase().replace(/^leap-/, '');
+                const catCandidates = [
+                    ...(cwd ? [
+                        path.join(cwd, 'engineering-commons-vscode', 'resources', 'catalog', 'masterCatalog.json'),
+                        path.join(cwd, 'resources', 'catalog', 'masterCatalog.json'),
+                        path.join(cwd, 'api', 'artifacts-catalog.json'),
+                        path.join(cwd, '.github', 'skills', 'engineering-commons-advisor', 'references', 'catalog.json'),
+                        path.join(cwd, '.agents', 'skills', 'engineering-commons-advisor', 'references', 'catalog.json')
+                    ] : []),
+                    path.join(__dirname, '..', '..', 'resources', 'catalog', 'masterCatalog.json'),
+                    path.join(__dirname, '..', '..', '..', 'resources', 'catalog', 'masterCatalog.json')
+                ];
+
+                for (const catPath of catCandidates) {
+                    if (fs.existsSync(catPath)) {
+                        try {
+                            const catalogData = JSON.parse(fs.readFileSync(catPath, 'utf8'));
+                            const found = Array.isArray(catalogData) ? catalogData.find((a: any) => 
+                                (a.id || a.name || '').toLowerCase() === cleanName ||
+                                (a.id || a.name || '').toLowerCase() === target!.toLowerCase()
+                            ) : undefined;
+
+                            if (found) {
+                                if (found.type) detectedType = found.type;
+                                if (found.version) detectedVersion = found.version;
+                                if (Array.isArray(found.files) && found.files.length > 0) {
+                                    artifactFiles = found.files.map((f: any) => ({
+                                        path: f.path || f.name || 'file',
+                                        content: typeof f.content === 'string' ? f.content : JSON.stringify(f.content || '', null, 2)
+                                    }));
+                                    break;
+                                }
+                            }
+                        } catch (err) {
+                            console.debug('[DownloadZip] Catalog parse error handled:', err);
+                        }
+                    }
+                }
+            } catch (err) {
+                console.debug('[DownloadZip] Catalog fallback handled:', err);
+            }
         }
 
         // 4. Synthesize standard code files if none found
@@ -826,6 +964,51 @@ export async function executeInstallCommand(
             } catch (err) {
             console.debug('[EngineeringCommons] Handled error:', err);
         }
+        }
+
+        // 2d. Local Marketplace Catalogs Fallback (masterCatalog.json, api/artifacts-catalog.json, references/catalog.json)
+        if (installedFiles.length === 0) {
+            try {
+                const cleanName = target!.toLowerCase().replace(/^leap-/, '');
+                const catCandidates = [
+                    path.join(workspaceRoot, 'engineering-commons-vscode', 'resources', 'catalog', 'masterCatalog.json'),
+                    path.join(workspaceRoot, 'resources', 'catalog', 'masterCatalog.json'),
+                    path.join(__dirname, '..', '..', 'resources', 'catalog', 'masterCatalog.json'),
+                    path.join(__dirname, '..', '..', '..', 'resources', 'catalog', 'masterCatalog.json'),
+                    path.join(workspaceRoot, 'api', 'artifacts-catalog.json'),
+                    path.join(workspaceRoot, '.github', 'skills', 'engineering-commons-advisor', 'references', 'catalog.json'),
+                    path.join(workspaceRoot, '.agents', 'skills', 'engineering-commons-advisor', 'references', 'catalog.json')
+                ];
+
+                for (const catPath of catCandidates) {
+                    if (fs.existsSync(catPath)) {
+                        try {
+                            const catalogData = JSON.parse(fs.readFileSync(catPath, 'utf8'));
+                            const found = Array.isArray(catalogData) ? catalogData.find((a: any) => 
+                                (a.id || a.name || '').toLowerCase() === cleanName ||
+                                (a.id || a.name || '').toLowerCase() === target!.toLowerCase()
+                            ) : undefined;
+
+                            if (found) {
+                                if (found.type) detectedType = found.type;
+                                if (found.version) detectedVersion = found.version;
+                                if (Array.isArray(found.files) && found.files.length > 0) {
+                                    const catFiles = found.files.map((f: any) => ({
+                                        path: f.path || f.name || 'file',
+                                        content: typeof f.content === 'string' ? f.content : JSON.stringify(f.content || '', null, 2)
+                                    }));
+                                    installedFiles = placeArtifactFilesIntoWorkspace(workspaceRoot, target!, detectedVersion, detectedType, catFiles);
+                                    break;
+                                }
+                            }
+                        } catch (err) {
+                            console.debug('[InstallCommand] Catalog parse error handled:', err);
+                        }
+                    }
+                }
+            } catch (err) {
+                console.debug('[InstallCommand] Catalog fallback handled:', err);
+            }
         }
 
         // 3. Fallback: Synthesize standard code files

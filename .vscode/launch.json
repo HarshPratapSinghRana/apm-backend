@@ -25,6 +25,83 @@
         "${workspaceFolder}/engineering-commons-vscode/out/**/*.js"
       ],
       "preLaunchTask": "npm: compile - engineering-commons-vscode"
+    },
+    {
+      "name": "Extension Tests (All Suites - Debug Mode)",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": [
+        "--extensionDevelopmentPath=${workspaceFolder}/engineering-commons-vscode",
+        "--extensionTestsPath=${workspaceFolder}/engineering-commons-vscode/out/test/index"
+      ],
+      "outFiles": [
+        "${workspaceFolder}/engineering-commons-vscode/out/**/*.js"
+      ],
+      "preLaunchTask": "npm: compile - engineering-commons-vscode"
+    },
+    {
+      "name": "Debug Test Suite: Login & Auth",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": [
+        "--extensionDevelopmentPath=${workspaceFolder}/engineering-commons-vscode",
+        "--extensionTestsPath=${workspaceFolder}/engineering-commons-vscode/out/test/index"
+      ],
+      "env": {
+        "MOCHA_GREP": "Suite 2"
+      },
+      "outFiles": [
+        "${workspaceFolder}/engineering-commons-vscode/out/**/*.js"
+      ],
+      "preLaunchTask": "npm: compile - engineering-commons-vscode"
+    },
+    {
+      "name": "Debug Test Suite: Install Artifacts",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": [
+        "--extensionDevelopmentPath=${workspaceFolder}/engineering-commons-vscode",
+        "--extensionTestsPath=${workspaceFolder}/engineering-commons-vscode/out/test/index"
+      ],
+      "env": {
+        "MOCHA_GREP": "Suite 3"
+      },
+      "outFiles": [
+        "${workspaceFolder}/engineering-commons-vscode/out/**/*.js"
+      ],
+      "preLaunchTask": "npm: compile - engineering-commons-vscode"
+    },
+    {
+      "name": "Debug Test Suite: Artifact Details",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": [
+        "--extensionDevelopmentPath=${workspaceFolder}/engineering-commons-vscode",
+        "--extensionTestsPath=${workspaceFolder}/engineering-commons-vscode/out/test/index"
+      ],
+      "env": {
+        "MOCHA_GREP": "Suite 4"
+      },
+      "outFiles": [
+        "${workspaceFolder}/engineering-commons-vscode/out/**/*.js"
+      ],
+      "preLaunchTask": "npm: compile - engineering-commons-vscode"
+    },
+    {
+      "name": "Debug Test Suite: Usage Tracking & Logging",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": [
+        "--extensionDevelopmentPath=${workspaceFolder}/engineering-commons-vscode",
+        "--extensionTestsPath=${workspaceFolder}/engineering-commons-vscode/out/test/index"
+      ],
+      "env": {
+        "MOCHA_GREP": "Suite 5"
+      },
+      "outFiles": [
+        "${workspaceFolder}/engineering-commons-vscode/out/**/*.js"
+      ],
+      "preLaunchTask": "npm: compile - engineering-commons-vscode"
     }
   ]
 }

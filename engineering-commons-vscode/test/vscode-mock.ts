@@ -14,7 +14,38 @@ export const commands = {
     registerCommand: (command: string, callback: (...args: any[]) => any) => ({
         dispose: () => {}
     }),
-    executeCommand: async (command: string, ...args: any[]) => undefined
+    executeCommand: async (command: string, ...args: any[]) => undefined,
+    getCommands: async (filterInternal?: boolean) => [
+        'engineeringCommons.login',
+        'engineeringCommons.loginSso',
+        'engineeringCommons.logout',
+        'engineeringCommons.list',
+        'engineeringCommons.showArtifactDetails',
+        'engineeringCommons.install',
+        'engineeringCommons.downloadZip',
+        'engineeringCommons.update',
+        'engineeringCommons.contribute',
+        'engineeringCommons.openUsageDashboard'
+    ]
+};
+
+export const extensions = {
+    getExtension: (extensionId: string) => ({
+        id: extensionId,
+        isActive: true,
+        activate: async () => ({}),
+        exports: {}
+    }),
+    all: []
+};
+
+export const env = {
+    clipboard: {
+        writeText: async (text: string) => {},
+        readText: async () => ''
+    },
+    openExternal: async (uri: any) => true,
+    sessionId: 'mock-session-id'
 };
 
 export const workspace = {

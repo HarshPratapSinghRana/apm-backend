@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "figma-context-mcp": {
+      "command": "node",
+      "args": [
+        ".mcp/figma-context-mcp/index.js"
+      ],
+      "env": {},
+      "disabled": false
+    }
+  }
+}

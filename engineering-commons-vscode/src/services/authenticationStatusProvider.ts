@@ -15,12 +15,14 @@ export interface IAuthenticationStatusProvider {
 
 export class SessionFileAuthStatusProvider implements IAuthenticationStatusProvider {
     private sessionFilePath: string;
+    private isCustomPath: boolean = false;
     private _onDidChangeAuthentication = new vscode.EventEmitter<boolean>();
     public readonly onDidChangeAuthentication = this._onDidChangeAuthentication.event;
 
     constructor(customSessionPath?: string) {
         if (customSessionPath) {
             this.sessionFilePath = customSessionPath;
+            this.isCustomPath = true;
         } else {
             const home = os.homedir();
             this.sessionFilePath = path.join(home, '.engineering-commons', 'session.json');
@@ -34,6 +36,16 @@ export class SessionFileAuthStatusProvider implements IAuthenticationStatusProvi
 
     public async getToken(): Promise<string | undefined> {
         try {
+            // When custom path is explicitly provided (e.g., during tests or isolated environments), respect it exclusively
+            if (this.isCustomPath) {
+                if (fs.existsSync(this.sessionFilePath)) {
+                    const content = fs.readFileSync(this.sessionFilePath, 'utf-8');
+                    const data = JSON.parse(content);
+                    return data?.ssoToken || data?.token;
+                }
+                return undefined;
+            }
+
             // 1. Check ~/.engineering-commons/token.json
             const engTokenFile = path.join(os.homedir(), '.engineering-commons', 'token.json');
             if (fs.existsSync(engTokenFile)) {
@@ -66,12 +78,14 @@ export class SessionFileAuthStatusProvider implements IAuthenticationStatusProvi
                 }
             }
 
-            const engTokenFile = path.join(os.homedir(), '.engineering-commons', 'token.json');
-            if (fs.existsSync(engTokenFile)) {
-                const content = fs.readFileSync(engTokenFile, 'utf-8');
-                const data = JSON.parse(content);
-                if (data?.email && typeof data.email === 'string' && data.email.trim().length > 0) {
-                    return data.email.trim();
+            if (!this.isCustomPath) {
+                const engTokenFile = path.join(os.homedir(), '.engineering-commons', 'token.json');
+                if (fs.existsSync(engTokenFile)) {
+                    const content = fs.readFileSync(engTokenFile, 'utf-8');
+                    const data = JSON.parse(content);
+                    if (data?.email && typeof data.email === 'string' && data.email.trim().length > 0) {
+                        return data.email.trim();
+                    }
                 }
             }
 
