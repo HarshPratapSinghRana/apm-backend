@@ -31,8 +31,8 @@ flowchart TD
         end
 
         subgraph ACA_GRP["Serverless Compute Tier"]
-            ACA_ENV["Container Apps Managed Environment<br/>managedEnvironment-engineering-commons<br/>Subdomain: wittyriver-c768e02e"]
-            ACA_APP["Container App: apm-backend<br/>FQDN: apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io<br/>Replicas: 0 min / 10 max (Auto-scaled)"]
+            ACA_ENV["Container Apps Managed Environment<br/>managedEnvironment-engineering-commons<br/>Subdomain: victoriouscoast-096f6287"]
+            ACA_APP["Container App: apm-backend<br/>FQDN: apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io<br/>Replicas: 0 min / 10 max (Auto-scaled)"]
             ACA_ENV --> ACA_APP
         end
 
@@ -76,7 +76,7 @@ The backend container app is configured as follows:
 - **Target Port**: `5000` (mapped to external HTTPS `:443`).
 - **Transport**: Auto (HTTP/1.1 and HTTP/2).
 - **TLS Termination**: Managed Azure TLS with automated Let's Encrypt certificate renewal.
-- **FQDN**: `https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io`.
+- **FQDN**: `https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io`.
 
 ### 3.2 Compute & Scaling Profile
 - **Base Allocation**: 0.25 vCPU, 0.5 GiB RAM per replica.
@@ -208,7 +208,7 @@ az containerapp logs show \
 ### Health Check Endpoint
 To verify the live health of the container:
 ```bash
-curl -i https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io/api/artifacts
+curl -i https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io/api/artifacts
 ```
 Expected response: HTTP `200 OK` with JSON array of artifacts.
 

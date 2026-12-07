@@ -76,7 +76,7 @@ flowchart TD
 
     subgraph CLOUD_TIER["3. Azure Container Apps Backend Gateway"]
         direction TB
-        ACA["📦 Azure Container App (.NET 10 Web API)<br/>apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io"]
+        ACA["📦 Azure Container App (.NET 10 Web API)<br/>apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io"]
         subgraph SERVICES["Micro-Services"]
             direction LR
             ART_SRV["Artifacts Service"]
@@ -269,7 +269,7 @@ dotnet publish -c Release -r win-x64 --self-contained -p:PublishSingleFile=true 
 
 | Resource Component | Endpoint / Identifier | Description |
 | :--- | :--- | :--- |
-| **Azure Container Apps Gateway** | `https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io` | Serverless .NET 10 API hosting all microservices. |
+| **Azure Container Apps Gateway** | `https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io` | Serverless .NET 10 API hosting all microservices. |
 | **Microsoft Entra ID Tenant** | `e4d98dd2-9199-42e5-ba8b-da3e763ede2e` | Enterprise single sign-on tenant. |
 | **Entra ID App Registration** | `a5f3ba81-4c95-4c74-afd9-38b72cf39156` | Client ID powering SSO for VS Code & Backend. |
 | **Azure DevOps Organization** | `MAQInternalCIP-Engineering-Commons` | Authoritative Git repository & Work Item tracking. |

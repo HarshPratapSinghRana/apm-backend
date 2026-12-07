@@ -116,7 +116,7 @@ code_data_1 = [
 code_data_2 = [
     "// api/index.js: Explicit origin allowlist replacing app.use(cors())",
     "+const allowedOrigins = [",
-    "+    'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io',",
+    "+    'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io',",
     "+    'vscode-webview://',",
     "+    'http://localhost:3000', 'http://localhost:5000'",
     "+];",

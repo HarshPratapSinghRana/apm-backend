@@ -1,7 +1,7 @@
 # 🗺️ Architecture: API Data Flow & Endpoint Map
 
 > **Specification**: Exhaustive REST API Route Mapping, Call Routing, and End-to-End Sequence Flows  
-> **Backend Host**: `https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io`  
+> **Backend Host**: `https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io`  
 > **Parent System**: Engineering Commons Platform
 
 ---

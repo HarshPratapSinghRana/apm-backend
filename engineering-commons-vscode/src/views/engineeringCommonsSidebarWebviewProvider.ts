@@ -281,7 +281,7 @@ export class EngineeringCommonsSidebarWebviewProvider implements vscode.WebviewV
         this.authProvider = authProvider;
         this.cliExecutor = cliExecutor;
         this.cliExecutable = cliExecutable;
-        this.backendUrl = (backendUrl || 'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io').replace(/\/+$/, '');
+        this.backendUrl = (backendUrl || 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io').replace(/\/+$/, '');
         this.notificationService = notificationService;
         this.reviewCommentService = reviewCommentService;
         this.usageTracker = usageTracker;
@@ -419,7 +419,7 @@ export class EngineeringCommonsSidebarWebviewProvider implements vscode.WebviewV
     }
 
     public setBackendUrl(url: string): void {
-        this.backendUrl = (url || 'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io').replace(/\/+$/, '');
+        this.backendUrl = (url || 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io').replace(/\/+$/, '');
         this.bountyService.setBackendUrl(this.backendUrl);
     }
 

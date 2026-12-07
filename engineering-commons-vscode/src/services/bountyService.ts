@@ -217,9 +217,9 @@ export class BountyService implements IBountyService {
     private cachedBounties: { data: BountyDto[]; timestamp: number } | null = null;
     private cachedMyWork: { data: MyWorkSummaryDto; timestamp: number } | null = null;
 
-    constructor(authProvider: IAuthenticationStatusProvider, baseUrl = 'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io') {
+    constructor(authProvider: IAuthenticationStatusProvider, baseUrl = 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io') {
         this.authProvider = authProvider;
-        this.baseUrl = (baseUrl || 'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io').replace(/\/+$/, '');
+        this.baseUrl = (baseUrl || 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io').replace(/\/+$/, '');
         this.spBountyService = new SharePointBountyService();
         this.adoGovernanceService = new AdoGovernanceService(authProvider);
     }
@@ -230,7 +230,7 @@ export class BountyService implements IBountyService {
     }
 
     public setBackendUrl(url: string): void {
-        this.baseUrl = (url || 'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io').replace(/\/+$/, '');
+        this.baseUrl = (url || 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io').replace(/\/+$/, '');
         this.invalidateCache();
     }
 

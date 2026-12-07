@@ -38,19 +38,19 @@ sample-package       package    1.0.0
             stderr: '',
             success: true
         };
-        bountyService = new BountyService(mockAuth, 'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io');
+        bountyService = new BountyService(mockAuth, 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io');
 
         const mockBackendUsageClient = new MockBackendUsageClient();
         const usageTracker = new CompositeArtifactUsageTracker(mockBackendUsageClient, mockAuth);
         const reviewThreadService = new MockReviewThreadService();
-        const reviewCommentService = new ReviewCommentService(mockAuth, 'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io');
-        const notificationService = new HttpNotificationService('https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io', mockAuth);
+        const reviewCommentService = new ReviewCommentService(mockAuth, 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io');
+        const notificationService = new HttpNotificationService('https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io', mockAuth);
         const threadWebviewProvider = new ThreadWebviewProvider(reviewThreadService, reviewCommentService, mockAuth);
         const detailsProvider = new ArtifactDetailsWebviewProvider(
             mockAuth,
             mockCli,
             'engineering-commons',
-            'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io',
+            'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io',
             usageTracker,
             () => {}
         );
@@ -60,7 +60,7 @@ sample-package       package    1.0.0
             mockAuth,
             mockCli,
             'engineering-commons',
-            'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io',
+            'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io',
             notificationService,
             reviewCommentService,
             usageTracker,

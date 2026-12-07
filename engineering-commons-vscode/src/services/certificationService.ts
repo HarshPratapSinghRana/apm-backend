@@ -149,13 +149,13 @@ export class CertificationService {
         private authProvider: IAuthenticationStatusProvider,
         private cliExecutor: ICliExecutor,
         private cliExecutable: string,
-        private backendUrl: string = 'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io'
+        private backendUrl: string = 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io'
     ) {
-        this.backendUrl = (backendUrl || 'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io').replace(/\/+$/, '');
+        this.backendUrl = (backendUrl || 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io').replace(/\/+$/, '');
     }
 
     public setBackendUrl(url: string): void {
-        this.backendUrl = (url || 'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io').replace(/\/+$/, '');
+        this.backendUrl = (url || 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io').replace(/\/+$/, '');
     }
 
     private getLocalAdoCertificationFile(filename: string): string | null {

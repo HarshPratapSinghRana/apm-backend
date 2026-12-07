@@ -1,4 +1,4 @@
-﻿# 🏛️ Engineering Commons — Zero-Cost Enterprise System Architecture & Operational Blueprint (v2.0)
+# 🏛️ Engineering Commons — Zero-Cost Enterprise System Architecture & Operational Blueprint (v2.0)
 
 > **Architectural Specification & Production Engineering Blueprint**  
 > *Authoritative Reference for Engineering Commons, AI Leap Ecosystem, VS Code Extension, .NET CLI, Azure Container Apps Backend API Gateway, and Microsoft 365 / Azure DevOps Zero-Cost Storage.*
@@ -11,7 +11,7 @@ The **Engineering Commons** platform is an enterprise-grade AI artifact registry
 
 ### Key Architectural Invariants
 1. **100% Zero-Cost Enterprise Infrastructure ($0.00/Month)**: Eliminates all recurring cloud database and dedicated hosting charges by utilizing pre-licensed Microsoft 365 SharePoint Online lists, Azure Container Apps serverless compute, and authoritative Azure DevOps Git repositories.
-2. **Backend on Azure Container Apps**: The platform runs 100% of its API gateway, streaming, proxy, diffing, and certification workloads on **Azure Container Apps** (`apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io`), providing containerized reliability with unified governance.
+2. **Backend on Azure Container Apps**: The platform runs 100% of its API gateway, streaming, proxy, diffing, and certification workloads on **Azure Container Apps** (`apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io`), providing containerized reliability with unified governance.
 3. **Zero-Secret Client Security**: No personal access tokens (PATs) or sensitive cloud credentials are ever distributed to client extensions or local developer environments. All private repo operations are proxied through encrypted, authenticated serverless gateways.
 4. **Dual-Model AI Invocation (Agents vs. Skills)**:
    - **AI Agents**: Auto-configured into `.github/agents/<name>.agent.md` for native invocation in GitHub Copilot Chat via the `@agent-name` selector.
@@ -184,7 +184,7 @@ The client layer provides the in-IDE developer experience through the VS Code Ex
 
 ## 4. Sub-Architecture 2: Azure Container Apps Backend API Gateway Subsystem
 
-The backend runs on **Azure Container Apps** (`apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io`), operating as a stateless, highly available API gateway and secure proxy.
+The backend runs on **Azure Container Apps** (`apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io`), operating as a stateless, highly available API gateway and secure proxy.
 
 ### 🖼️ Sub-Architecture 2 Diagram
 ![Azure Container Apps Backend API Gateway Subsystem](./sub-arch-2-azure-backend.svg)

@@ -154,7 +154,7 @@ export class UsageDashboardWebviewProvider {
     }
 
     public setBackendUrl(url: string) {
-        this._backendUrl = (url || 'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io').replace(/\/+$/, '');
+        this._backendUrl = (url || 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io').replace(/\/+$/, '');
         this.loadAndRender().catch(() => {});
     }
 

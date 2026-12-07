@@ -455,11 +455,11 @@ describe('Engineering Commons VS Code Extension Tests', () => {
 
             const adoGov = new AdoGovernanceService(unauthProvider);
             const adoTel = new AdoTelemetryService(undefined, unauthProvider);
-            const httpUsage = new HttpBackendUsageClient('https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io');
-            const notifService = new HttpNotificationService('https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io', unauthProvider);
+            const httpUsage = new HttpBackendUsageClient('https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io');
+            const notifService = new HttpNotificationService('https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io', unauthProvider);
             const pollingClient = new PollingNotificationClient(notifService, unauthProvider, 5000);
-            const reviewThread = new HttpReviewThreadService('https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io', unauthProvider);
-            const reviewComment = new ReviewCommentService(unauthProvider, 'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io');
+            const reviewThread = new HttpReviewThreadService('https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io', unauthProvider);
+            const reviewComment = new ReviewCommentService(unauthProvider, 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io');
             const certService = new CertificationService(unauthProvider, { executeAsync: async () => ({ success: true, stdout: '', stderr: '', exitCode: 0 }) } as any, 'engineering-commons');
 
             // 1. AdoGovernanceService calls
@@ -545,7 +545,7 @@ describe('Engineering Commons VS Code Extension Tests', () => {
         try {
             // Initially unauthenticated
             const authProvider = new MockAuthStatusProvider(false, undefined, undefined, 'CONSUMER');
-            const notifService = new HttpNotificationService('https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io', authProvider);
+            const notifService = new HttpNotificationService('https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io', authProvider);
             const client = new PollingNotificationClient(notifService, authProvider, 60000);
 
             client.start();

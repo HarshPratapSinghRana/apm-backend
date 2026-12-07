@@ -92,7 +92,7 @@ public static class ServiceCollectionExtensions
             var allowedOrigins = configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
                 ?? new[]
                 {
-                    "https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io",
+                    "https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io",
                     "https://portal.azure.com",
                     "vscode-webview://",
                     "http://localhost:3000",

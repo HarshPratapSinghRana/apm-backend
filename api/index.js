@@ -9,7 +9,7 @@ const app = express();
 
 // Explicit CORS allowlist shared through environment configuration
 const defaultAllowedOrigins = [
-    'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io',
+    'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io',
     'https://portal.azure.com',
     'http://localhost:3000',
     'http://localhost:5000',

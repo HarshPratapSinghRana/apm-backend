@@ -2,7 +2,7 @@ Engineering Commons CLI
 
 Consumer Quick Start
 
-Prerequisite: Connected to Azure Container Apps hosted backend (https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io).
+Prerequisite: Connected to Azure Container Apps hosted backend (https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io).
 
 Login (stores session token locally):
 

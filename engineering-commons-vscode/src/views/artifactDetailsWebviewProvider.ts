@@ -167,7 +167,7 @@ export class ArtifactDetailsWebviewProvider {
         authProvider: IAuthenticationStatusProvider,
         cliExecutor: ICliExecutor,
         cliExecutable: string,
-        backendUrl = 'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io',
+        backendUrl = 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io',
         usageTracker?: CompositeArtifactUsageTracker,
         onInstalledCallback?: () => void,
         certificationService?: CertificationService
@@ -175,7 +175,7 @@ export class ArtifactDetailsWebviewProvider {
         this.authProvider = authProvider;
         this.cliExecutor = cliExecutor;
         this.cliExecutable = cliExecutable;
-        this.backendUrl = (backendUrl || 'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io').replace(/\/+$/, '');
+        this.backendUrl = (backendUrl || 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io').replace(/\/+$/, '');
         this.usageTracker = usageTracker;
         this.onInstalledCallback = onInstalledCallback;
         this.certificationService = certificationService || new CertificationService(authProvider, cliExecutor, cliExecutable, this.backendUrl);
@@ -185,7 +185,7 @@ export class ArtifactDetailsWebviewProvider {
     }
 
     public setBackendUrl(url: string): void {
-        this.backendUrl = (url || 'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io').replace(/\/+$/, '');
+        this.backendUrl = (url || 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io').replace(/\/+$/, '');
         this.certificationService = new CertificationService(this.authProvider, this.cliExecutor, this.cliExecutable, this.backendUrl);
     }
 

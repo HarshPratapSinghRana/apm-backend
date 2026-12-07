@@ -46,7 +46,7 @@ import { AdvisorHookProvisioner, ADVISOR_SKILL_NAME } from './services/advisorHo
  */
 
 export function activate(context: vscode.ExtensionContext) {
-    const DEFAULT_AZURE_BACKEND = 'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io';
+    const DEFAULT_AZURE_BACKEND = 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io';
 
     // =========================================================================
     // SECTION 0: Background CLI & GitHub Copilot Advisor Auto-Provisioning

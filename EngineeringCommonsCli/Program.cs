@@ -132,7 +132,7 @@ int HandleSetUrl(string[] args)
     {
         var current = BackendClient.ResolveBackendUrl();
         Console.WriteLine($"Current Engineering Commons Backend URL: {current}");
-        Console.WriteLine("Usage: engineering-commons set-url <url> (e.g. https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io)");
+        Console.WriteLine("Usage: engineering-commons set-url <url> (e.g. https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io)");
         return 0;
     }
 

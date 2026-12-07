@@ -569,8 +569,8 @@ export async function executeDownloadZipCommand(
             try {
                 progress.report({ message: `Fetching '${target}' files from Backend API...` });
                 const rawConfig = vscode.workspace.getConfiguration('engineeringCommons').get<string>('backendUrl') || process.env.ENGINEERING_COMMONS_BACKEND_URL;
-                const configBackend = rawConfig ? rawConfig.trim() : 'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io';
-                const endpoints = [configBackend, 'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io'];
+                const configBackend = rawConfig ? rawConfig.trim() : 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io';
+                const endpoints = [configBackend, 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io'];
 
                 for (const bUrl of endpoints) {
                     try {
@@ -885,11 +885,11 @@ export async function executeInstallCommand(
         if (installedFiles.length === 0) {
             try {
                 const rawConfig = vscode.workspace.getConfiguration('engineeringCommons').get<string>('backendUrl') || process.env.ENGINEERING_COMMONS_BACKEND_URL;
-                const configBackend = rawConfig ? rawConfig.trim() : 'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io';
+                const configBackend = rawConfig ? rawConfig.trim() : 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io';
                 progress.report({ message: `Fetching '${target}' from Engineering Commons Backend / AI Leap...` });
                 const backendEndpoints = [
                     configBackend,
-                    'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io'
+                    'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io'
                 ];
 
                 for (const bUrl of backendEndpoints) {

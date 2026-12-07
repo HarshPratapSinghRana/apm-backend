@@ -52,13 +52,13 @@ export class ReviewCommentService implements IReviewCommentService {
     private authProvider: IAuthenticationStatusProvider;
     private baseUrl: string;
 
-    constructor(authProvider: IAuthenticationStatusProvider, baseUrl = 'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io') {
+    constructor(authProvider: IAuthenticationStatusProvider, baseUrl = 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io') {
         this.authProvider = authProvider;
-        this.baseUrl = (baseUrl || 'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io').replace(/\/+$/, '');
+        this.baseUrl = (baseUrl || 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io').replace(/\/+$/, '');
     }
 
     public setBackendUrl(url: string): void {
-        this.baseUrl = (url || 'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io').replace(/\/+$/, '');
+        this.baseUrl = (url || 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io').replace(/\/+$/, '');
     }
 
     public async getDiffAsync(reviewId: string): Promise<any | null> {

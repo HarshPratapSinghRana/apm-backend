@@ -4,7 +4,7 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import { exec } from 'child_process';
 
-export const DEFAULT_AZURE_BACKEND_URL = 'https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io';
+export const DEFAULT_AZURE_BACKEND_URL = 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io';
 
 export class AutoCliProvisioner {
     /**

@@ -97,7 +97,7 @@ flowchart TB
     end
 
     subgraph Gateway["Serverless API Layer"]
-        ACA["Azure Container Apps<br/>apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io"]
+        ACA["Azure Container Apps<br/>apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io"]
     end
 
     subgraph CoreServices["Backend Services (.NET 10 Core)"]
@@ -286,7 +286,7 @@ When an artifact is installed through Engineering Commons, the system places fil
 ### Issue 3: "Remote Backend API or ADO Git is unreachable"
 - **Fail-Safe Built into Platform**: The extension implements a **4-tier automatic fallback**:
   1. Attempt ADO Git REST API via bearer token.
-  2. If ADO fails, query the Azure Container Apps Backend API (`https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io`).
+  2. If ADO fails, query the Azure Container Apps Backend API (`https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io`).
   3. If Backend fails, inspect local workspace `artifacts-json/<name>.json`.
   4. If that fails, query local bundled [masterCatalog.json](file:///c:/Users/HarshPratapSinghRana/Downloads/CIP-Engineering%20Commons/engineering-commons-vscode/resources/catalog/masterCatalog.json) which bundles 236+ pre-indexed artifacts with complete code files.
 
@@ -296,7 +296,7 @@ When an artifact is installed through Engineering Commons, the system places fil
 
 | Resource | Purpose | Configuration / Value |
 | :--- | :--- | :--- |
-| **Azure Container Apps Backend** | Primary REST API & proxy | `https://apm-backend.wittyriver-c768e02e.eastus.azurecontainerapps.io` |
+| **Azure Container Apps Backend** | Primary REST API & proxy | `https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io` |
 | **Entra ID Tenant ID** | Single Sign-On Identity | `e4d98dd2-9199-42e5-ba8b-da3e763ede2e` |
 | **Entra ID Client ID** | VS Code & Backend App ID | `a5f3ba81-4c95-4c74-afd9-38b72cf39156` |
 | **ADO Organization** | Git repos & Work Items | `MAQInternalCIP-Engineering-Commons` |
