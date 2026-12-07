@@ -69,6 +69,8 @@ export class HttpBackendUsageClient implements IBackendUsageClient {
                 const client = isHttps ? https : http;
 
                 const eventsArray = batch.map(b => ({
+                    userEmail: b.event.userEmail || b.event.userId,
+                    userId: b.event.userId || b.event.userEmail,
                     artifactId: b.event.artifactId || b.event.artifactName,
                     artifactName: b.event.artifactName || b.event.artifactId,
                     artifactType: b.event.artifactType,

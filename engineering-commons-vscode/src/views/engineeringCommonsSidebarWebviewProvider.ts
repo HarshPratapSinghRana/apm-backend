@@ -36,6 +36,7 @@ import { SharePointArtifactService } from '../services/sharepoint/sharepointArti
 import { SharePointBountyService } from '../services/sharepoint/sharepointBountyService';
 import { SharePointReviewService } from '../services/sharepoint/sharepointReviewService';
 import { AdoGovernanceService, UserRoleRecord, AccessRequestRecord } from '../services/adoGovernanceService';
+import { AdoTelemetryService } from '../services/adoTelemetryService';
 import { AdvisorHookProvisioner } from '../services/advisorHookProvisioner';
 
 // =========================================================================
@@ -265,6 +266,7 @@ export class EngineeringCommonsSidebarWebviewProvider implements vscode.WebviewV
     private lastGovernanceFetchMs: number = 0;
     private cachedMySubmissions: any[] = [];
     private lastSubmissionsFetchMs: number = 0;
+    private syncedLoginEmails: Set<string> = new Set<string>();
 
     constructor(
         private readonly extensionUri: vscode.Uri,
@@ -291,12 +293,12 @@ export class EngineeringCommonsSidebarWebviewProvider implements vscode.WebviewV
         this.spArtifactService = new SharePointArtifactService();
         this.spBountyService = new SharePointBountyService();
         this.spReviewService = new SharePointReviewService();
-        this.adoGovernanceService = new AdoGovernanceService(authProvider);
+        this.adoGovernanceService = new AdoGovernanceService(authProvider, this.backendUrl);
 
         this.authProvider.onDidChangeAuthentication(async () => {
             const email = await this.authProvider.getEmail();
             if (email) {
-                this.adoGovernanceService.onUserLoginAsync(email).catch(() => {});
+                await this.adoGovernanceService.onUserLoginAsync(email).catch(() => {});
             }
             this.cachedUserRole = null;
             this.cachedAccessRequestsStatus = null;
@@ -421,6 +423,7 @@ export class EngineeringCommonsSidebarWebviewProvider implements vscode.WebviewV
     public setBackendUrl(url: string): void {
         this.backendUrl = (url || 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io').replace(/\/+$/, '');
         this.bountyService.setBackendUrl(this.backendUrl);
+        this.adoGovernanceService.setBackendUrl(this.backendUrl);
     }
 
     public async resolveWebviewView(
@@ -794,6 +797,10 @@ export class EngineeringCommonsSidebarWebviewProvider implements vscode.WebviewV
                     } else if (res.status === 400 || res.status === 409) {
                         businessError = res.data?.error || res.data?.message || `Access request cannot be submitted (${res.status}).`;
                         vscode.window.showWarningMessage(businessError);
+                        this.cachedUserRole = null;
+                        this.cachedAccessRequestsStatus = null;
+                        this.lastGovernanceFetchMs = 0;
+                        await this.refresh(true);
                         break;
                     }
                 } catch {
@@ -880,8 +887,11 @@ export class EngineeringCommonsSidebarWebviewProvider implements vscode.WebviewV
                 }
 
                 if (success) {
+                    this.cachedUserRole = null;
+                    this.cachedAccessRequestsStatus = null;
+                    this.lastGovernanceFetchMs = 0;
                     vscode.window.showInformationMessage(`✓ Access request approved successfully! Role upgraded in Azure DevOps.`);
-                    await this.refresh();
+                    await this.refresh(true);
                 } else {
                     vscode.window.showErrorMessage(`Failed to approve request ${reqId}.`);
                 }
@@ -930,8 +940,11 @@ export class EngineeringCommonsSidebarWebviewProvider implements vscode.WebviewV
                 }
 
                 if (success) {
+                    this.cachedUserRole = null;
+                    this.cachedAccessRequestsStatus = null;
+                    this.lastGovernanceFetchMs = 0;
                     vscode.window.showInformationMessage(`Access request ${reqId} rejected in Azure DevOps.`);
-                    await this.refresh();
+                    await this.refresh(true);
                 } else {
                     vscode.window.showErrorMessage(`Failed to reject request ${reqId}.`);
                 }
@@ -985,8 +998,11 @@ export class EngineeringCommonsSidebarWebviewProvider implements vscode.WebviewV
                 }
 
                 if (success) {
+                    this.cachedUserRole = null;
+                    this.cachedAccessRequestsStatus = null;
+                    this.lastGovernanceFetchMs = 0;
                     vscode.window.showInformationMessage(`✓ Privileges for ${email} revoked in Azure DevOps. Reverted to CONSUMER.`);
-                    await this.refresh();
+                    await this.refresh(true);
                 } else {
                     vscode.window.showErrorMessage(`Failed to revoke access for ${email}.`);
                 }
@@ -1040,8 +1056,11 @@ export class EngineeringCommonsSidebarWebviewProvider implements vscode.WebviewV
                 }
 
                 if (success) {
+                    this.cachedUserRole = null;
+                    this.cachedAccessRequestsStatus = null;
+                    this.lastGovernanceFetchMs = 0;
                     vscode.window.showInformationMessage(`✓ User ${email} is now an official Certified Reviewer in Azure DevOps.`);
-                    await this.refresh();
+                    await this.refresh(true);
                 } else {
                     vscode.window.showErrorMessage(`Failed to certify reviewer ${email}.`);
                 }
@@ -1049,24 +1068,37 @@ export class EngineeringCommonsSidebarWebviewProvider implements vscode.WebviewV
             }
 
             case 'syncAdoGovernance': {
-                const token = await this.authProvider.getToken();
                 vscode.window.withProgress({
                     location: vscode.ProgressLocation.Notification,
-                    title: 'Syncing User Roles & Access Requests with Azure DevOps...'
+                    title: 'Syncing User Roles, Access Requests & Usage Telemetry with Azure DevOps...'
                 }, async () => {
                     let rolesCount = 0;
                     let reqsCount = 0;
+                    let usageSynced = false;
                     try {
+                        this.cachedUserRole = null;
+                        this.cachedAccessRequestsStatus = null;
+                        this.lastGovernanceFetchMs = 0;
+                        const email = await this.authProvider.getEmail();
+                        if (email) {
+                            await this.adoGovernanceService.onUserLoginAsync(email).catch(() => {});
+                        }
                         const roles = await this.adoGovernanceService.getUserRolesAsync(true);
                         const reqs = await this.adoGovernanceService.getAccessRequestsAsync(undefined, true);
                         rolesCount = roles.length;
                         reqsCount = reqs.length;
-                    } catch (err) {
-            console.debug('[EngineeringCommons] Handled error:', err);
-        }
 
-                    vscode.window.showInformationMessage(`✓ Synchronized with Azure DevOps: ${rolesCount} users, ${reqsCount} access requests.`);
-                    await this.refresh();
+                        const telemetrySvc = new AdoTelemetryService({ backendUrl: this.backendUrl }, this.authProvider);
+                        usageSynced = await telemetrySvc.flushQueueAsync().catch(() => false);
+                        telemetrySvc.dispose();
+                    } catch (err) {
+                        console.debug('[EngineeringCommons] Handled error:', err);
+                    }
+
+                    vscode.window.showInformationMessage(
+                        `✓ Synchronized with Azure DevOps: ${rolesCount} users, ${reqsCount} access requests${usageSynced ? ', usage telemetry synced' : ''}.`
+                    );
+                    await this.refresh(true);
                 });
                 break;
             }
@@ -1202,9 +1234,13 @@ export class EngineeringCommonsSidebarWebviewProvider implements vscode.WebviewV
                 myAccessRequestsStatus = this.cachedAccessRequestsStatus;
             } else {
                 try {
-                    const rolesList = await this.adoGovernanceService.getUserRolesAsync(force);
                     const targetEmail = (userEmail || '').trim().toLowerCase();
                     const canonEmail = (targetEmail === 'vivekprasad@maqsoftware.com') ? 'vivekp@maqsoftware.com' : targetEmail;
+                    if (canonEmail && !this.syncedLoginEmails.has(canonEmail)) {
+                        this.syncedLoginEmails.add(canonEmail);
+                        await this.adoGovernanceService.onUserLoginAsync(canonEmail).catch(() => {});
+                    }
+                    const rolesList = await this.adoGovernanceService.getUserRolesAsync(force);
                     const targetHash = AdoGovernanceService.computeUserHash(targetEmail);
                     const canonHash = AdoGovernanceService.computeUserHash(canonEmail);
                     const matchedRole = rolesList.find(r => 

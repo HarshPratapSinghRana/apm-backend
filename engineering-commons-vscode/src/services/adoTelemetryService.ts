@@ -9,6 +9,7 @@ import * as https from 'https';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
+import { URL } from 'url';
 import * as vscode from 'vscode';
 import { ArtifactUsageEvent } from '../models/usageEvent';
 import { IBackendUsageClient } from './backendUsageClient';
@@ -20,14 +21,19 @@ export interface AdoConfig {
     repository: string;
     branch: string;
     pat?: string;
+    backendUrl?: string;
 }
+
+export const DEFAULT_TELEMETRY_SYNC_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
+export const DEFAULT_TELEMETRY_BACKEND_URL = 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io';
 
 export const DEFAULT_ADO_CONFIG: AdoConfig = {
     organization: process.env.AZURE_DEVOPS_ORG || 'MAQInternalCIP-Engineering-Commons',
     project: process.env.AZURE_DEVOPS_PROJECT || 'Engineering Commons',
     repository: process.env.AZURE_DEVOPS_REPO || 'Engineering Commons',
     branch: 'main',
-    pat: process.env.AZURE_DEVOPS_PAT || ''
+    pat: process.env.AZURE_DEVOPS_PAT || '',
+    backendUrl: process.env.ENGINEERING_COMMONS_BACKEND_URL || DEFAULT_TELEMETRY_BACKEND_URL
 };
 
 export class AdoTelemetryService implements IBackendUsageClient {
@@ -35,6 +41,7 @@ export class AdoTelemetryService implements IBackendUsageClient {
     private queuePath: string;
     private isFlushing = false;
     private flushTimer?: NodeJS.Timeout;
+    private startupSyncTimer?: NodeJS.Timeout;
     private authProvider?: IAuthenticationStatusProvider;
     private cachedTelemetryEvents: ArtifactUsageEvent[] = [];
     private lastTelemetryFetchMs = 0;
@@ -51,15 +58,34 @@ export class AdoTelemetryService implements IBackendUsageClient {
         }
         this.queuePath = path.join(cipDir, 'ado_telemetry_queue.json');
 
-        // Auto-flush every 60 seconds if authenticated and events exist
+        // Initial non-blocking sync 5s after startup if already authenticated
+        this.startupSyncTimer = setTimeout(async () => {
+            if (await this.isAuthenticated()) {
+                this.flushQueueAsync().catch(() => {});
+            }
+        }, 5000);
+        if (this.startupSyncTimer && typeof (this.startupSyncTimer as any).unref === 'function') {
+            (this.startupSyncTimer as any).unref();
+        }
+
+        // Scheduled sync every 30 minutes from local telemetry queue to ADO
         this.flushTimer = setInterval(async () => {
             if (await this.isAuthenticated()) {
                 this.flushQueueAsync().catch(() => {});
             }
-        }, 60000);
+        }, DEFAULT_TELEMETRY_SYNC_INTERVAL_MS);
         if (this.flushTimer && typeof (this.flushTimer as any).unref === 'function') {
             (this.flushTimer as any).unref();
         }
+    }
+
+    public setBackendUrl(url: string): void {
+        this.config.backendUrl = (url || DEFAULT_TELEMETRY_BACKEND_URL).replace(/\/+$/, '');
+        this.lastTelemetryFetchMs = 0;
+    }
+
+    public getBackendUrl(): string {
+        return (this.config.backendUrl || DEFAULT_TELEMETRY_BACKEND_URL).replace(/\/+$/, '');
     }
 
     public setAuthProvider(authProvider: IAuthenticationStatusProvider): void {
@@ -89,6 +115,9 @@ export class AdoTelemetryService implements IBackendUsageClient {
     }
 
     public dispose(): void {
+        if (this.startupSyncTimer) {
+            clearTimeout(this.startupSyncTimer);
+        }
         if (this.flushTimer) {
             clearInterval(this.flushTimer);
         }
@@ -97,10 +126,7 @@ export class AdoTelemetryService implements IBackendUsageClient {
     public async sendUsageEventAsync(event: ArtifactUsageEvent, token?: string): Promise<boolean> {
         try {
             this.enqueueEvent(event);
-            // Trigger background flush without blocking UI
-            setTimeout(() => {
-                this.flushQueueAsync().catch(() => {});
-            }, 1000);
+            // Local queue is persisted immediately and synced to ADO on the 30-minute schedule (or manual refresh/startup)
             return true;
         } catch (err) {
             console.warn('[AdoTelemetryService] Error enqueuing event:', err);
@@ -131,6 +157,87 @@ export class AdoTelemetryService implements IBackendUsageClient {
         }
     }
 
+    private async getAuthToken(): Promise<string | null> {
+        if (this.authProvider && typeof this.authProvider.getToken === 'function') {
+            try {
+                const tok = await this.authProvider.getToken();
+                if (tok) return tok;
+            } catch {
+                // ignore
+            }
+        }
+        try {
+            const home = os.homedir();
+            const engToken = path.join(home, '.engineering-commons', 'token.json');
+            if (fs.existsSync(engToken)) {
+                const data = JSON.parse(fs.readFileSync(engToken, 'utf-8'));
+                if (data?.access_token) return data.access_token;
+            }
+            const sessFile = path.join(home, '.engineering-commons', 'session.json');
+            if (fs.existsSync(sessFile)) {
+                const data = JSON.parse(fs.readFileSync(sessFile, 'utf-8'));
+                if (data?.token || data?.ssoToken) return data.token || data?.ssoToken;
+            }
+        } catch {
+            // ignore
+        }
+        return null;
+    }
+
+    private async backendRequestJson<T>(endpoint: string, method: 'GET' | 'POST' = 'GET', body?: any): Promise<{ status: number; data: T | null }> {
+        if (!(await this.isAuthenticated())) {
+            return { status: 0, data: null };
+        }
+        try {
+            const token = await this.getAuthToken();
+            const targetUrl = new URL(endpoint, this.getBackendUrl());
+            const isHttps = targetUrl.protocol === 'https:';
+            const client = isHttps ? https : http;
+            const payload = body !== undefined ? JSON.stringify(body) : undefined;
+            const headers: Record<string, string> = {
+                'Accept': 'application/json',
+                'User-Agent': 'EngineeringCommons-VSCode-AdoTelemetry/1.2.8'
+            };
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+            if (payload !== undefined) {
+                headers['Content-Type'] = 'application/json';
+                headers['Content-Length'] = Buffer.byteLength(payload).toString();
+            }
+
+            return await new Promise((resolve) => {
+                const req = client.request(
+                    {
+                        hostname: targetUrl.hostname,
+                        port: targetUrl.port || (isHttps ? 443 : 80),
+                        path: targetUrl.pathname + targetUrl.search,
+                        method,
+                        headers,
+                        timeout: 15000
+                    },
+                    (res) => {
+                        let raw = '';
+                        res.on('data', chunk => raw += chunk);
+                        res.on('end', () => {
+                            try {
+                                resolve({ status: res.statusCode || 200, data: raw ? JSON.parse(raw) : null });
+                            } catch {
+                                resolve({ status: res.statusCode || 500, data: null });
+                            }
+                        });
+                    }
+                );
+                req.on('error', () => resolve({ status: 0, data: null }));
+                req.on('timeout', () => { req.destroy(); resolve({ status: 0, data: null }); });
+                if (payload !== undefined) req.write(payload);
+                req.end();
+            });
+        } catch {
+            return { status: 0, data: null };
+        }
+    }
+
     public async flushQueueAsync(): Promise<boolean> {
         if (!(await this.isAuthenticated())) return false;
         if (this.isFlushing) return false;
@@ -152,14 +259,32 @@ export class AdoTelemetryService implements IBackendUsageClient {
         try {
             const pat = this.getEffectivePat();
             if (!pat) {
+                // Standard user flow without local ADO PAT: flush batched events via Backend API to ADO
+                const chunkSize = 200;
+                for (let i = 0; i < pendingEvents.length; i += chunkSize) {
+                    const chunk = pendingEvents.slice(i, i + chunkSize);
+                    const isLastChunk = (i + chunkSize) >= pendingEvents.length;
+                    const res = await this.backendRequestJson<any>(
+                        `/api/usage/events${isLastChunk ? '?flush=true' : ''}`,
+                        'POST',
+                        { events: chunk, flush: isLastChunk }
+                    );
+                    if (res.status < 200 || res.status >= 300) {
+                        this.isFlushing = false;
+                        return false;
+                    }
+                }
+                try { fs.unlinkSync(this.queuePath); } catch (err) {
+                    console.debug('[EngineeringCommons] Handled error:', err);
+                }
+                this.lastTelemetryFetchMs = 0;
                 this.isFlushing = false;
-                return false;
+                return true;
             }
 
-            // 1. Fetch current telemetry file from ADO
+            // Direct ADO flush when local PAT is configured
             const existingEvents = await this.fetchAdoTelemetryEventsAsync(pat);
-            
-            // 2. Merge new events (avoid duplicates by id/timestamp+user+artifact)
+
             const eventMap = new Map<string, ArtifactUsageEvent>();
             existingEvents.forEach(e => {
                 const key = `${e.timestamp}_${e.userEmail || e.userId}_${e.artifactId || e.artifactName}_${e.action || e.eventType}`;
@@ -172,13 +297,12 @@ export class AdoTelemetryService implements IBackendUsageClient {
 
             const merged = Array.from(eventMap.values());
 
-            // 3. Push updated telemetry file to ADO
             const success = await this.pushToAdoAsync(merged, pat);
             if (success) {
-                // Clear queue
                 try { fs.unlinkSync(this.queuePath); } catch (err) {
-            console.debug('[EngineeringCommons] Handled error:', err);
-        }
+                    console.debug('[EngineeringCommons] Handled error:', err);
+                }
+                this.lastTelemetryFetchMs = 0;
             }
             this.isFlushing = false;
             return success;
@@ -199,7 +323,13 @@ export class AdoTelemetryService implements IBackendUsageClient {
         }
         const pat = this.getEffectivePat();
         if (!pat) {
-            return [];
+            const res = await this.backendRequestJson<any>(`/api/usage/events${force ? '?force=true' : ''}`, 'GET');
+            if (res.status >= 200 && res.status < 300 && Array.isArray(res.data)) {
+                this.cachedTelemetryEvents = res.data;
+                this.lastTelemetryFetchMs = now;
+                return res.data;
+            }
+            return this.cachedTelemetryEvents;
         }
         const events = await this.fetchAdoTelemetryEventsAsync(pat);
         if (events && events.length > 0) {

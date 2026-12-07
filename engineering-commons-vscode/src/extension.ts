@@ -30,6 +30,7 @@ import { SharePointClient } from './services/sharepoint/sharepointClient';
 import { SharePointArtifactService } from './services/sharepoint/sharepointArtifactService';
 import { SharePointTelemetryService, CompositeUsageClient } from './services/sharepoint/sharepointTelemetryService';
 import { AutoCliProvisioner } from './services/cliProvisioner';
+import { AdoTelemetryService } from './services/adoTelemetryService';
 import { AdvisorHookProvisioner, ADVISOR_SKILL_NAME } from './services/advisorHookProvisioner';
 
 /**
@@ -98,8 +99,10 @@ export function activate(context: vscode.ExtensionContext) {
     const spClient = new SharePointClient();
     const spTelemetry = new SharePointTelemetryService(spClient, authProvider);
     const httpUsageClient = new HttpBackendUsageClient(backendUrl);
-    const backendUsageClient = new CompositeUsageClient(spTelemetry, httpUsageClient, undefined, authProvider);
+    const adoTelemetry = new AdoTelemetryService({ backendUrl }, authProvider);
+    const backendUsageClient = new CompositeUsageClient(spTelemetry, httpUsageClient, adoTelemetry, authProvider);
     const usageLogger = new BackendUsageLogger(backendUsageClient, authProvider);
+    context.subscriptions.push({ dispose: () => adoTelemetry.dispose() });
 
     const artifactRegistry = new ArtifactRegistry();
     artifactRegistry.scanWorkspaceArtifacts().catch(() => {});

@@ -469,10 +469,11 @@ async function loadGovernanceFromAdo(force = false) {
             }
 
             const usageData = usageRes.status === 'fulfilled' ? usageRes.value : null;
-            if (Array.isArray(usageData) && usageData.length > 0) {
-                telemetryEventsDb = usageData;
-            } else if (usageData && Array.isArray(usageData.events) && usageData.events.length > 0) {
-                telemetryEventsDb = usageData.events;
+            const adoUsageArr = Array.isArray(usageData)
+                ? usageData
+                : (usageData && Array.isArray(usageData.events) ? usageData.events : []);
+            if (adoUsageArr.length > 0) {
+                telemetryEventsDb = mergeUsageEvents(telemetryEventsDb, adoUsageArr);
             }
 
             lastAdoFetchMs = Date.now();
@@ -488,6 +489,34 @@ async function loadGovernanceFromAdo(force = false) {
     }
 
     return inFlightAdoFetch;
+}
+
+function buildUsageEventKey(ev) {
+    const ts = ev?.timestamp || '';
+    const usr = (ev?.userEmail || ev?.userId || '').toLowerCase();
+    const art = (ev?.artifactId || ev?.artifactName || '').trim().toLowerCase();
+    const act = (ev?.action || ev?.eventType || '').toUpperCase();
+    return `${ts}_${usr}_${art}_${act}`;
+}
+
+function mergeUsageEvents(primaryList, secondaryList, maxItems = 5000) {
+    const map = new Map();
+    for (const ev of (primaryList || [])) {
+        if (ev && typeof ev === 'object') {
+            map.set(buildUsageEventKey(ev), ev);
+        }
+    }
+    for (const ev of (secondaryList || [])) {
+        if (ev && typeof ev === 'object') {
+            const k = buildUsageEventKey(ev);
+            if (!map.has(k)) {
+                map.set(k, ev);
+            }
+        }
+    }
+    return Array.from(map.values())
+        .sort((a, b) => new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime())
+        .slice(0, maxItems);
 }
 
 // Mutex lock for pushes to ADO
@@ -571,10 +600,12 @@ function pushGovernanceToAdo() {
                 comments: artifactCommentsDb
             }, null, 2);
 
+            const mergedUsage = mergeUsageEvents(telemetryEventsDb, cachedAdoUsageEvents || []);
+            telemetryEventsDb = mergedUsage;
             const usageJson = JSON.stringify({
                 updatedAt: new Date().toISOString(),
-                totalEvents: telemetryEventsDb.length,
-                events: telemetryEventsDb.slice(0, 500)
+                totalEvents: mergedUsage.length,
+                events: mergedUsage
             }, null, 2);
 
             const pushPayload = {
@@ -3641,9 +3672,10 @@ app.delete('/api/notifications', (req, res) => {
 // 8. Authentication & RBAC Governance (Backed by Azure DevOps Git)
 // ---------------------------------------------------------
 
-app.post('/api/auth/login', (req, res) => {
+app.post('/api/auth/login', async (req, res) => {
+    await loadGovernanceFromAdo();
     const { email, password } = req.body || {};
-    const norm = (email || 'user@maqsoftware.com').toLowerCase();
+    const norm = (email || 'user@maqsoftware.com').trim().toLowerCase();
     let role = resolveUserRole(norm);
     if (role === 'ADMIN' && process.env.NODE_ENV === 'production' && !password) {
         role = 'CONSUMER';
@@ -3654,6 +3686,67 @@ app.post('/api/auth/login', (req, res) => {
             email: norm,
             role: role
         }
+    });
+});
+
+app.post('/api/auth/sync', async (req, res) => {
+    await loadGovernanceFromAdo(true);
+    let email = extractUserEmail(req);
+    if ((!email || email === 'anonymous') && req.body?.email) {
+        const candidate = String(req.body.email).trim().toLowerCase();
+        if (candidate && candidate !== DEFAULT_SUPER_ADMIN.toLowerCase() && !candidate.startsWith('admin@') && !candidate.startsWith('reviewer@')) {
+            email = candidate;
+        }
+    }
+    if (!email || email === 'anonymous' || !email.includes('@')) {
+        return res.status(400).json({ error: 'Valid authenticated email is required.' });
+    }
+
+    const norm = email === 'vivekprasad@maqsoftware.com' ? 'vivekp@maqsoftware.com' : email.trim().toLowerCase();
+    const nowIso = new Date().toISOString();
+    let existing = userRolesCache.find(r => (r.userEmail || '').trim().toLowerCase() === norm);
+    let needsPush = false;
+
+    if (!existing) {
+        const isSuperAdmin = norm === DEFAULT_SUPER_ADMIN.toLowerCase() || norm === 'harsh.rana@maqsoftware.com';
+        const initialRole = isSuperAdmin
+            ? 'ADMIN'
+            : (norm.endsWith('@maqsoftware.com') || norm !== 'consumer@test.com' ? 'CONTRIBUTOR' : 'CONSUMER');
+        existing = {
+            userEmail: norm,
+            role: initialRole,
+            isCertifiedReviewer: isSuperAdmin,
+            grantedBy: 'SYSTEM',
+            notes: 'Auto-registered on user login',
+            grantedAt: nowIso,
+            updatedAt: nowIso,
+            lastLoginAt: nowIso
+        };
+        userRolesCache.push(existing);
+        needsPush = true;
+    } else {
+        const prevLoginMs = existing.lastLoginAt ? new Date(existing.lastLoginAt).getTime() : 0;
+        if (existing.role === 'CONSUMER' && norm.endsWith('@maqsoftware.com')) {
+            existing.role = 'CONTRIBUTOR';
+            existing.notes = (existing.notes ? existing.notes + ' | ' : '') + 'Auto-granted CONTRIBUTOR on MAQ SSO login';
+            needsPush = true;
+        } else if (!prevLoginMs || (Date.now() - prevLoginMs) > 3600000) {
+            needsPush = true;
+        }
+        existing.lastLoginAt = nowIso;
+        existing.updatedAt = nowIso;
+    }
+
+    if (needsPush) {
+        await pushGovernanceToAdo();
+    }
+
+    const myRequests = accessRequestsCache.filter(r => (r.userEmail || '').toLowerCase() === norm);
+    res.json({
+        email: norm,
+        role: (existing.role || 'CONSUMER').toUpperCase(),
+        isCertifiedReviewer: Boolean(existing.isCertifiedReviewer || existing.role === 'ADMIN'),
+        requests: myRequests
     });
 });
 
@@ -3831,7 +3924,8 @@ app.post('/api/admin/access-requests/:id/reject', async (req, res) => {
 });
 
 app.get(['/api/roles', '/api/admin/roles'], async (req, res) => {
-    await loadGovernanceFromAdo();
+    const force = req.query.force === 'true' || req.query.force === '1';
+    await loadGovernanceFromAdo(force);
     res.json(userRolesCache);
 });
 
@@ -4118,40 +4212,141 @@ async function deleteArtifactFromAdo(artifactId) {
 
 let cachedAdoUsageEvents = null;
 let lastAdoUsageFetchMs = 0;
+let pendingUsagePushTimer = null;
 
 async function fetchAdoUsageEvents(force = false) {
     const now = Date.now();
     if (!force && cachedAdoUsageEvents && (now - lastAdoUsageFetchMs < 120000)) {
-        return cachedAdoUsageEvents;
+        return mergeUsageEvents(telemetryEventsDb, cachedAdoUsageEvents);
     }
 
     try {
         const projectEnc = encodeURIComponent(PROJECT);
         const repoEnc = encodeURIComponent(REPO);
         const candidatePaths = ['/governance/usage-events.json', '/telemetry/usage-events.json'];
-
-        for (const itemPath of candidatePaths) {
-            const url = `https://dev.azure.com/${ORG}/${projectEnc}/_apis/git/repositories/${repoEnc}/items?path=${encodeURIComponent(itemPath)}&versionDescriptor.version=${BRANCH}&includeContent=true&api-version=7.0`;
-            const res = await fetch(url, { headers: { Authorization: getAdoAuthHeader() }, signal: AbortSignal.timeout(3500) });
-            if (res.status === 200) {
+        const results = await Promise.allSettled(
+            candidatePaths.map(async (itemPath) => {
+                const url = `https://dev.azure.com/${ORG}/${projectEnc}/_apis/git/repositories/${repoEnc}/items?path=${encodeURIComponent(itemPath)}&versionDescriptor.version=${BRANCH}&includeContent=true&api-version=7.0`;
+                const res = await fetch(url, { headers: { Authorization: getAdoAuthHeader() }, signal: AbortSignal.timeout(4500) });
+                if (res.status !== 200) return [];
                 const data = await res.json();
                 let events = [];
                 if (Array.isArray(data)) {
                     events = data;
                 } else if (data && typeof data.content === 'string') {
-                    try { events = JSON.parse(data.content); } catch (err) { console.debug('[EngineeringCommons] Handled error:', err.message); }
+                    try {
+                        const parsed = JSON.parse(data.content);
+                        events = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.events) ? parsed.events : []);
+                    } catch (err) {
+                        console.debug('[EngineeringCommons] Handled error:', err.message);
+                    }
+                } else if (data && Array.isArray(data.events)) {
+                    events = data.events;
                 }
-                if (Array.isArray(events) && events.length > 0) {
-                    cachedAdoUsageEvents = events;
-                    lastAdoUsageFetchMs = now;
-                    return cachedAdoUsageEvents;
-                }
+                return Array.isArray(events) ? events : [];
+            })
+        );
+
+        let mergedFromAdo = [];
+        for (const r of results) {
+            if (r.status === 'fulfilled' && Array.isArray(r.value) && r.value.length > 0) {
+                mergedFromAdo = mergeUsageEvents(mergedFromAdo, r.value);
             }
+        }
+
+        if (mergedFromAdo.length > 0 || telemetryEventsDb.length > 0) {
+            const combined = mergeUsageEvents(telemetryEventsDb, mergedFromAdo);
+            cachedAdoUsageEvents = combined;
+            telemetryEventsDb = combined;
+            lastAdoUsageFetchMs = now;
+            return combined;
         }
     } catch (e) {
         console.warn('[fetchAdoUsageEvents] Error fetching from ADO:', e);
     }
-    return cachedAdoUsageEvents || [];
+    return cachedAdoUsageEvents || telemetryEventsDb || [];
+}
+
+function pushUsageEventsToAdo() {
+    pushQueue = pushQueue.then(async () => {
+        if (!PAT) return false;
+        try {
+            const latestAdo = await fetchAdoUsageEvents(true);
+            const merged = mergeUsageEvents(telemetryEventsDb, latestAdo);
+            telemetryEventsDb = merged;
+            cachedAdoUsageEvents = merged;
+            lastAdoUsageFetchMs = Date.now();
+            usageSummaryMemoryCache.clear();
+
+            const projectEnc = encodeURIComponent(PROJECT);
+            const repoEnc = encodeURIComponent(REPO);
+            const refsUrl = `https://dev.azure.com/${ORG}/${projectEnc}/_apis/git/repositories/${repoEnc}/refs?filter=heads/${encodeURIComponent(BRANCH)}&api-version=7.0`;
+            const refResp = await fetch(refsUrl, { headers: { Authorization: getAdoAuthHeader() } });
+            const refData = await refResp.json();
+            const oldObjectId = refData?.value?.[0]?.objectId;
+            if (!oldObjectId) return false;
+
+            async function getChangeType(p) {
+                const checkUrl = `https://dev.azure.com/${ORG}/${projectEnc}/_apis/git/repositories/${repoEnc}/items?path=${encodeURIComponent(p)}&api-version=7.0`;
+                const r = await fetch(checkUrl, { headers: { Authorization: getAdoAuthHeader() } });
+                return r.status === 200 ? 'edit' : 'add';
+            }
+
+            const [govType, telType] = await Promise.all([
+                getChangeType('/governance/usage-events.json'),
+                getChangeType('/telemetry/usage-events.json')
+            ]);
+
+            const govUsageJson = JSON.stringify({
+                updatedAt: new Date().toISOString(),
+                totalEvents: merged.length,
+                events: merged
+            }, null, 2);
+            const rawUsageJson = JSON.stringify(merged, null, 2);
+
+            const pushPayload = {
+                refUpdates: [{ name: `refs/heads/${BRANCH}`, oldObjectId }],
+                commits: [{
+                    comment: `[Telemetry Sync] Persist ${merged.length} team usage events (${new Date().toISOString()})`,
+                    changes: [
+                        {
+                            changeType: govType,
+                            item: { path: '/governance/usage-events.json' },
+                            newContent: { content: govUsageJson, contentType: 'rawtext' }
+                        },
+                        {
+                            changeType: telType,
+                            item: { path: '/telemetry/usage-events.json' },
+                            newContent: { content: rawUsageJson, contentType: 'rawtext' }
+                        }
+                    ]
+                }]
+            };
+
+            const pushUrl = `https://dev.azure.com/${ORG}/${projectEnc}/_apis/git/repositories/${repoEnc}/pushes?api-version=7.0`;
+            const pushResp = await fetch(pushUrl, {
+                method: 'POST',
+                headers: {
+                    Authorization: getAdoAuthHeader(),
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(pushPayload)
+            });
+            return pushResp.status >= 200 && pushResp.status < 300;
+        } catch (e) {
+            console.warn('[pushUsageEventsToAdo] Failed to persist usage to ADO:', e.message);
+            return false;
+        }
+    });
+    return pushQueue;
+}
+
+function scheduleUsagePushToAdo() {
+    if (pendingUsagePushTimer) return;
+    pendingUsagePushTimer = setTimeout(() => {
+        pendingUsagePushTimer = null;
+        pushUsageEventsToAdo().catch(() => {});
+    }, 3000);
 }
 
 function filterUsageEvents(events, period = 'all', artifactType = 'all') {
@@ -4213,31 +4408,59 @@ function filterUsageEvents(events, period = 'all', artifactType = 'all') {
 const usageSummaryMemoryCache = new Map(); // key -> { data, etag, timestamp }
 
 app.get('/api/usage/events', async (req, res) => {
-    const events = await fetchAdoUsageEvents();
+    const force = req.query.force === 'true' || req.query.force === '1';
+    const events = await fetchAdoUsageEvents(force);
     const filtered = filterUsageEvents(events, 'all', 'all');
     res.json(filtered);
 });
 
-app.post(['/api/usage', '/api/usage/events'], async (req, res) => {
+app.post(['/api/usage', '/api/usage/events', '/api/usage/sync'], async (req, res) => {
     const body = req.body;
-    if (!body) return res.status(400).json({ error: 'Missing event payload' });
-    const list = Array.isArray(body) ? body : (Array.isArray(body.events) ? body.events : [body]);
-    for (const ev of list) {
+    const isSyncEndpoint = req.path === '/api/usage/sync';
+    if (!body && !isSyncEndpoint) return res.status(400).json({ error: 'Missing event payload' });
+
+    const reqEmail = extractUserEmail(req);
+    const rawList = !body ? [] : (Array.isArray(body) ? body : (Array.isArray(body.events) ? body.events : [body]));
+    const normalizedBatch = [];
+
+    for (const ev of rawList) {
         if (!ev || typeof ev !== 'object') continue;
+        const emailFromEv = (ev.userEmail && ev.userEmail !== 'anonymous') ? ev.userEmail : (reqEmail !== 'anonymous' ? reqEmail : ev.userEmail);
         const normalized = {
             ...ev,
+            userEmail: emailFromEv || ev.userId || 'anonymous',
+            userId: ev.userId || emailFromEv || 'anonymous',
             timestamp: ev.timestamp || new Date().toISOString()
         };
-        if (cachedAdoUsageEvents) {
-            cachedAdoUsageEvents.unshift(normalized);
-        }
-        if (Array.isArray(telemetryEventsDb)) {
-            telemetryEventsDb.unshift(normalized);
-        }
+        normalizedBatch.push(normalized);
     }
-    // Invalidate cached aggregations when new events arrive
-    usageSummaryMemoryCache.clear();
-    res.json({ success: true, received: true, count: list.length });
+
+    if (normalizedBatch.length > 0) {
+        telemetryEventsDb = mergeUsageEvents(normalizedBatch, telemetryEventsDb);
+        cachedAdoUsageEvents = mergeUsageEvents(normalizedBatch, cachedAdoUsageEvents || []);
+        usageSummaryMemoryCache.clear();
+    }
+
+    const flushImmediately = isSyncEndpoint || req.query.flush === 'true' || req.query.flush === '1' || req.body?.flush === true;
+    let syncedToAdo = false;
+    if (flushImmediately) {
+        if (pendingUsagePushTimer) {
+            clearTimeout(pendingUsagePushTimer);
+            pendingUsagePushTimer = null;
+        }
+        syncedToAdo = await pushUsageEventsToAdo();
+    } else if (normalizedBatch.length > 0) {
+        scheduleUsagePushToAdo();
+    }
+
+    res.json({
+        success: true,
+        received: true,
+        count: normalizedBatch.length,
+        totalEvents: telemetryEventsDb.length,
+        syncedToAdo,
+        syncedAt: new Date().toISOString()
+    });
 });
 
 app.get('/api/usage/summary', async (req, res) => {

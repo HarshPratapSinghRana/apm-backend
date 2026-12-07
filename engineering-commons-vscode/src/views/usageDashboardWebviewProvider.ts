@@ -81,7 +81,7 @@ export class UsageDashboardWebviewProvider {
         this._backendUrl = backendUrl.replace(/\/+$/, '');
         this._authProvider = authProvider;
         this._spTelemetryService = new SharePointTelemetryService(undefined, authProvider);
-        this._adoTelemetryService = new AdoTelemetryService(undefined, authProvider);
+        this._adoTelemetryService = new AdoTelemetryService({ backendUrl: this._backendUrl }, authProvider);
         this._onRefresh = onRefresh;
 
         // Immediately paint local telemetry so panel opens instantly with 0ms delay without blank hang
@@ -155,6 +155,7 @@ export class UsageDashboardWebviewProvider {
 
     public setBackendUrl(url: string) {
         this._backendUrl = (url || 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io').replace(/\/+$/, '');
+        this._adoTelemetryService.setBackendUrl(this._backendUrl);
         this.loadAndRender().catch(() => {});
     }
 
@@ -260,10 +261,16 @@ export class UsageDashboardWebviewProvider {
             let artifactsData: any[] = [];
             const allEvents: ArtifactUsageEvent[] = [];
 
-            // 1. Fetch Central Azure DevOps Git Telemetry with 3.5s timeout guarantee
+            // 1. Flush any local queued telemetry events to ADO via Backend first (non-blocking if offline)
+            const localEvents = this.loadLocalTelemetryEvents();
+            if (localEvents.length > 0) {
+                this._adoTelemetryService.flushQueueAsync().catch(() => {});
+            }
+
+            // 2. Fetch Central Azure DevOps / Backend Team Telemetry (with 6s timeout guarantee)
             try {
-                const adoEventsPromise = this._adoTelemetryService.getTelemetryEventsAsync();
-                const timeoutPromise = new Promise<ArtifactUsageEvent[]>((resolve) => setTimeout(() => resolve([]), 3500));
+                const adoEventsPromise = this._adoTelemetryService.getTelemetryEventsAsync(true);
+                const timeoutPromise = new Promise<ArtifactUsageEvent[]>((resolve) => setTimeout(() => resolve([]), 6000));
                 const adoEvents = await Promise.race([adoEventsPromise, timeoutPromise]);
                 if (adoEvents && adoEvents.length > 0) {
                     allEvents.push(...adoEvents);
@@ -272,14 +279,21 @@ export class UsageDashboardWebviewProvider {
                 console.warn('[UsageDashboard] ADO telemetry query failed:', err);
             }
 
-            // 3. Direct SharePoint Telemetry Query (Bypassed: SharePoint requests disabled for now, ADO is single source of truth)
+            // 3. Direct Backend /api/usage/events fallback if ADO service returned empty
+            if (allEvents.length === 0) {
+                try {
+                    const eventsRes = await this.makeRequest(`${this._backendUrl}/api/usage/events?force=true`, token);
+                    if (eventsRes.status === 200 && Array.isArray(eventsRes.data) && eventsRes.data.length > 0) {
+                        allEvents.push(...eventsRes.data);
+                    }
+                } catch {
+                    // ignore
+                }
+            }
 
-            // 4. Merge Local Workspace & User Telemetry Queue events
-            const localEvents = this.loadLocalTelemetryEvents();
+            // 4. Merge Local Workspace & User Telemetry Queue events so unsynced local events are also visible immediately
             if (localEvents.length > 0) {
                 allEvents.push(...localEvents);
-                // Trigger asynchronous background flush to ADO Git so teammates immediately receive new local activity
-                this._adoTelemetryService.flushQueueAsync().catch(() => {});
             }
 
             // Deduplicate all events across datasets

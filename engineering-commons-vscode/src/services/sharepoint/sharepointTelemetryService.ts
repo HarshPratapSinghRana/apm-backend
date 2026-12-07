@@ -402,6 +402,7 @@ export class CompositeUsageClient implements IBackendUsageClient {
 
     public setBackendUrl(url: string): void {
         this.httpBackend.setBackendUrl(url);
+        this.adoTelemetry.setBackendUrl(url);
     }
 
     public getBackendUrl(): string {

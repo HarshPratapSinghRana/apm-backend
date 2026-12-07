@@ -4,12 +4,16 @@
  * and Role Access Requests directly to the Azure DevOps Git repository.
  */
 
+import * as http from 'http';
 import * as https from 'https';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
 import * as crypto from 'crypto';
+import { URL } from 'url';
 import { IAuthenticationStatusProvider } from './authenticationStatusProvider';
+
+export const DEFAULT_GOVERNANCE_BACKEND_URL = 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io';
 
 export interface UserRoleRecord {
     userEmail?: string;
@@ -52,17 +56,20 @@ export class AdoGovernanceService {
     private repository: string;
     private branch: string;
     private pat: string;
+    private backendUrl: string;
     private authProvider?: IAuthenticationStatusProvider;
 
     private cachedRoles: UserRoleRecord[] = [];
     private cachedRequests: AccessRequestRecord[] = [];
     private cachedUsageEvents: any[] = [];
     private lastFetchMs = 0;
+    private lastRequestsFetchMs = 0;
     private lastUsageFetchMs = 0;
     private isSyncing = false;
 
-    constructor(authProvider?: IAuthenticationStatusProvider) {
+    constructor(authProvider?: IAuthenticationStatusProvider, backendUrl: string = DEFAULT_GOVERNANCE_BACKEND_URL) {
         this.authProvider = authProvider;
+        this.backendUrl = (backendUrl || DEFAULT_GOVERNANCE_BACKEND_URL).replace(/\/+$/, '');
         this.organization = process.env.AZURE_DEVOPS_ORG || 'MAQInternalCIP-Engineering-Commons';
         this.project = process.env.AZURE_DEVOPS_PROJECT || 'Engineering Commons';
         this.repository = process.env.AZURE_DEVOPS_REPO || 'Engineering Commons';
@@ -72,6 +79,93 @@ export class AdoGovernanceService {
 
     public setAuthProvider(authProvider: IAuthenticationStatusProvider): void {
         this.authProvider = authProvider;
+    }
+
+    public setBackendUrl(url: string): void {
+        this.backendUrl = (url || DEFAULT_GOVERNANCE_BACKEND_URL).replace(/\/+$/, '');
+        this.lastFetchMs = 0;
+        this.lastRequestsFetchMs = 0;
+    }
+
+    private async getAuthToken(): Promise<string | null> {
+        if (this.authProvider && typeof this.authProvider.getToken === 'function') {
+            try {
+                const tok = await this.authProvider.getToken();
+                if (tok) return tok;
+            } catch {
+                // ignore
+            }
+        }
+        try {
+            const home = os.homedir();
+            const engToken = path.join(home, '.engineering-commons', 'token.json');
+            if (fs.existsSync(engToken)) {
+                const data = JSON.parse(fs.readFileSync(engToken, 'utf-8'));
+                if (data?.access_token) return data.access_token;
+            }
+            const sessFile = path.join(home, '.engineering-commons', 'session.json');
+            if (fs.existsSync(sessFile)) {
+                const data = JSON.parse(fs.readFileSync(sessFile, 'utf-8'));
+                if (data?.token || data?.ssoToken) return data.token || data.ssoToken;
+            }
+        } catch {
+            // ignore
+        }
+        return null;
+    }
+
+    private async backendRequestJson<T>(endpoint: string, method: 'GET' | 'POST' = 'GET', body?: any): Promise<{ status: number; data: T | null }> {
+        if (!(await this.isAuthenticated())) {
+            return { status: 0, data: null };
+        }
+        try {
+            const token = await this.getAuthToken();
+            const targetUrl = new URL(endpoint, this.backendUrl);
+            const isHttps = targetUrl.protocol === 'https:';
+            const client = isHttps ? https : http;
+            const payload = body !== undefined ? JSON.stringify(body) : undefined;
+            const headers: Record<string, string> = {
+                'Accept': 'application/json',
+                'User-Agent': 'EngineeringCommons-VSCode-AdoGovernance/1.2.8'
+            };
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+            if (payload !== undefined) {
+                headers['Content-Type'] = 'application/json';
+                headers['Content-Length'] = Buffer.byteLength(payload).toString();
+            }
+
+            return await new Promise((resolve) => {
+                const req = client.request(
+                    {
+                        hostname: targetUrl.hostname,
+                        port: targetUrl.port || (isHttps ? 443 : 80),
+                        path: targetUrl.pathname + targetUrl.search,
+                        method,
+                        headers,
+                        timeout: 10000
+                    },
+                    (res) => {
+                        let raw = '';
+                        res.on('data', chunk => raw += chunk);
+                        res.on('end', () => {
+                            try {
+                                resolve({ status: res.statusCode || 200, data: raw ? JSON.parse(raw) : null });
+                            } catch {
+                                resolve({ status: res.statusCode || 500, data: null });
+                            }
+                        });
+                    }
+                );
+                req.on('error', () => resolve({ status: 0, data: null }));
+                req.on('timeout', () => { req.destroy(); resolve({ status: 0, data: null }); });
+                if (payload !== undefined) req.write(payload);
+                req.end();
+            });
+        } catch {
+            return { status: 0, data: null };
+        }
     }
 
     public async isAuthenticated(): Promise<boolean> {
@@ -114,70 +208,109 @@ export class AdoGovernanceService {
         return crypto.createHash('sha256').update(norm).digest('hex');
     }
 
+    private normalizeAndDeduplicateRoles(rawRoles: any[]): UserRoleRecord[] {
+        const rolesMap = new Map<string, UserRoleRecord>();
+        const rolePriority: Record<string, number> = { 'ADMIN': 4, 'CERTIFIED_REVIEWER': 3, 'REVIEWER': 3, 'CONTRIBUTOR': 2, 'PRODUCER': 2, 'CONSUMER': 1 };
+
+        for (const r of rawRoles) {
+            const normEmail = (r.userEmail || '').trim().toLowerCase();
+            const canonEmail = normEmail === 'vivekprasad@maqsoftware.com' ? 'vivekp@maqsoftware.com' : normEmail;
+            const hash = r.userHash || (canonEmail ? AdoGovernanceService.computeUserHash(canonEmail) : '');
+            const key = hash || canonEmail;
+            if (!key) continue;
+
+            const record: UserRoleRecord = {
+                ...r,
+                userHash: hash || undefined,
+                userEmail: canonEmail || r.userEmail
+            };
+
+            const existing = rolesMap.get(key);
+            if (!existing) {
+                rolesMap.set(key, record);
+            } else {
+                const existingPrio = rolePriority[(existing.role || '').toUpperCase()] || 0;
+                const newPrio = rolePriority[(r.role || '').toUpperCase()] || 0;
+                if (newPrio > existingPrio) {
+                    rolesMap.set(key, record);
+                }
+            }
+        }
+        return Array.from(rolesMap.values());
+    }
+
     /**
-     * Fetches all user roles directly from Azure DevOps Git repository (/governance/user-roles.json)
+     * Fetches all user roles from Azure DevOps (directly if PAT is configured, or via Backend API /api/roles)
      */
     public async getUserRolesAsync(force = false): Promise<UserRoleRecord[]> {
+        if (!(await this.isAuthenticated())) {
+            return [];
+        }
         const now = Date.now();
         if (!force && this.cachedRoles.length > 0 && (now - this.lastFetchMs < 120000)) {
             return this.cachedRoles;
         }
 
-        const projectEnc = encodeURIComponent(this.project);
-        const repoEnc = encodeURIComponent(this.repository);
-        const url = `https://dev.azure.com/${this.organization}/${projectEnc}/_apis/git/repositories/${repoEnc}/items?path=/governance/user-roles.json&versionDescriptor.version=${this.branch}&includeContent=true&api-version=7.0`;
-
-        try {
-            const data = await this.httpGetJsonAsync<any>(url);
-            let parsed = data;
-            if (data && typeof data.content === 'string') {
-                try {
-                    parsed = JSON.parse(data.content);
-                } catch (err) {
-            console.debug('[EngineeringCommons] Handled error:', err);
-        }
+        // 1. Primary shared path when local PAT is absent: fetch authoritative ADO roles via Backend API
+        if (!this.pat && this.backendUrl) {
+            try {
+                const res = await this.backendRequestJson<any>(`/api/roles${force ? '?force=true' : ''}`, 'GET');
+                if (res.status >= 200 && res.status < 300 && Array.isArray(res.data) && res.data.length > 0) {
+                    this.cachedRoles = this.normalizeAndDeduplicateRoles(res.data);
+                    this.lastFetchMs = now;
+                    return this.cachedRoles;
+                }
+            } catch (err) {
+                console.warn('[AdoGovernanceService] Failed to load user roles via Backend API:', err);
             }
-            if (parsed && Array.isArray(parsed.userRoles)) {
-                // Deduplicate any records with same normalized email or userHash, preserving highest role (ADMIN > REVIEWER > CONTRIBUTOR > CONSUMER)
-                const rolesMap = new Map<string, UserRoleRecord>();
-                const rolePriority: Record<string, number> = { 'ADMIN': 4, 'CERTIFIED_REVIEWER': 3, 'REVIEWER': 3, 'CONTRIBUTOR': 2, 'PRODUCER': 2, 'CONSUMER': 1 };
-                
-                for (const r of parsed.userRoles) {
-                    const normEmail = (r.userEmail || '').trim().toLowerCase();
-                    const canonEmail = normEmail === 'vivekprasad@maqsoftware.com' ? 'vivekp@maqsoftware.com' : normEmail;
-                    const hash = r.userHash || (canonEmail ? AdoGovernanceService.computeUserHash(canonEmail) : '');
-                    const key = hash || canonEmail;
-                    if (!key) continue;
+        }
 
-                    const record: UserRoleRecord = {
-                        ...r,
-                        userHash: hash || undefined,
-                        userEmail: canonEmail || r.userEmail
-                    };
+        // 2. Direct ADO Git fetch when PAT is configured (or if backend call did not succeed)
+        if (this.pat) {
+            const projectEnc = encodeURIComponent(this.project);
+            const repoEnc = encodeURIComponent(this.repository);
+            const url = `https://dev.azure.com/${this.organization}/${projectEnc}/_apis/git/repositories/${repoEnc}/items?path=/governance/user-roles.json&versionDescriptor.version=${this.branch}&includeContent=true&api-version=7.0`;
 
-                    const existing = rolesMap.get(key);
-                    if (!existing) {
-                        rolesMap.set(key, record);
-                    } else {
-                        const existingPrio = rolePriority[(existing.role || '').toUpperCase()] || 0;
-                        const newPrio = rolePriority[(r.role || '').toUpperCase()] || 0;
-                        if (newPrio > existingPrio) {
-                            rolesMap.set(key, record);
-                        }
+            try {
+                const data = await this.httpGetJsonAsync<any>(url);
+                let parsed = data;
+                if (data && typeof data.content === 'string') {
+                    try {
+                        parsed = JSON.parse(data.content);
+                    } catch (err) {
+                        console.debug('[EngineeringCommons] Handled error:', err);
                     }
                 }
-                this.cachedRoles = Array.from(rolesMap.values());
-                this.lastFetchMs = now;
-                return this.cachedRoles;
+                if (parsed && Array.isArray(parsed.userRoles)) {
+                    this.cachedRoles = this.normalizeAndDeduplicateRoles(parsed.userRoles);
+                    this.lastFetchMs = now;
+                    return this.cachedRoles;
+                }
+            } catch (err) {
+                console.warn('[AdoGovernanceService] Failed to load user roles from ADO:', err);
             }
-        } catch (err) {
-            console.warn('[AdoGovernanceService] Failed to load user roles from ADO:', err);
+        }
+
+        // 3. Fallback to Backend API even if PAT failed
+        if (this.pat && this.backendUrl) {
+            try {
+                const res = await this.backendRequestJson<any>(`/api/roles${force ? '?force=true' : ''}`, 'GET');
+                if (res.status >= 200 && res.status < 300 && Array.isArray(res.data) && res.data.length > 0) {
+                    this.cachedRoles = this.normalizeAndDeduplicateRoles(res.data);
+                    this.lastFetchMs = now;
+                    return this.cachedRoles;
+                }
+            } catch {
+                // ignore
+            }
         }
 
         if (this.cachedRoles.length === 0) {
             try {
                 const candidatePaths = [
                     path.join(process.cwd(), 'governance', 'user-roles.json'),
+                    path.join(__dirname, '..', '..', '..', 'resources', 'governance', 'user-roles.json'),
+                    path.join(__dirname, '..', '..', 'resources', 'governance', 'user-roles.json'),
                     path.join(__dirname, '..', '..', '..', 'governance', 'user-roles.json'),
                     path.join(__dirname, '..', '..', 'governance', 'user-roles.json')
                 ];
@@ -185,10 +318,7 @@ export class AdoGovernanceService {
                     if (fs.existsSync(p)) {
                         const localData = JSON.parse(fs.readFileSync(p, 'utf-8'));
                         if (localData && Array.isArray(localData.userRoles)) {
-                            this.cachedRoles = localData.userRoles.map((r: any) => ({
-                                ...r,
-                                userHash: r.userHash || (r.userEmail ? AdoGovernanceService.computeUserHash(r.userEmail) : undefined)
-                            }));
+                            this.cachedRoles = this.normalizeAndDeduplicateRoles(localData.userRoles);
                             this.lastFetchMs = now;
                             return this.cachedRoles;
                         }
@@ -203,11 +333,14 @@ export class AdoGovernanceService {
     }
 
     /**
-     * Fetches all role access requests directly from Azure DevOps Git repository (/governance/access-requests.json)
+     * Fetches role access requests from Azure DevOps (via Backend API or direct ADO Git)
      */
     public async getAccessRequestsAsync(status?: string, force = false): Promise<AccessRequestRecord[]> {
+        if (!(await this.isAuthenticated())) {
+            return [];
+        }
         const now = Date.now();
-        if (!force && this.cachedRequests.length > 0 && (now - this.lastFetchMs < 120000)) {
+        if (!force && this.cachedRequests.length > 0 && (now - this.lastRequestsFetchMs < 120000)) {
             let list = this.cachedRequests;
             if (status) {
                 list = list.filter(r => String(r.status).toLowerCase() === status.toLowerCase());
@@ -215,37 +348,69 @@ export class AdoGovernanceService {
             return list;
         }
 
-        const projectEnc = encodeURIComponent(this.project);
-        const repoEnc = encodeURIComponent(this.repository);
-        const url = `https://dev.azure.com/${this.organization}/${projectEnc}/_apis/git/repositories/${repoEnc}/items?path=/governance/access-requests.json&versionDescriptor.version=${this.branch}&includeContent=true&api-version=7.0`;
-
-        try {
-            const data = await this.httpGetJsonAsync<any>(url);
-            let parsed = data;
-            if (data && typeof data.content === 'string') {
-                try {
-                    parsed = JSON.parse(data.content);
-                } catch (err) {
-            console.debug('[EngineeringCommons] Handled error:', err);
-        }
-            }
-            if (parsed && Array.isArray(parsed.requests)) {
-                this.cachedRequests = parsed.requests;
-                this.lastFetchMs = now;
-                let list = this.cachedRequests;
-                if (status) {
-                    list = list.filter(r => String(r.status).toLowerCase() === status.toLowerCase());
+        // 1. Primary shared path when local PAT is absent: fetch via Backend API
+        if (!this.pat && this.backendUrl) {
+            try {
+                const adminRes = await this.backendRequestJson<any>('/api/admin/access-requests', 'GET');
+                if (adminRes.status >= 200 && adminRes.status < 300 && Array.isArray(adminRes.data)) {
+                    this.cachedRequests = adminRes.data;
+                    this.lastRequestsFetchMs = now;
+                    let list = this.cachedRequests;
+                    if (status) {
+                        list = list.filter(r => String(r.status).toLowerCase() === status.toLowerCase());
+                    }
+                    return list;
                 }
-                return list;
+                const myRes = await this.backendRequestJson<any>('/api/access-requests/my', 'GET');
+                if (myRes.status >= 200 && myRes.status < 300 && myRes.data && Array.isArray(myRes.data.requests)) {
+                    this.cachedRequests = myRes.data.requests;
+                    this.lastRequestsFetchMs = now;
+                    let list = this.cachedRequests;
+                    if (status) {
+                        list = list.filter(r => String(r.status).toLowerCase() === status.toLowerCase());
+                    }
+                    return list;
+                }
+            } catch (err) {
+                console.warn('[AdoGovernanceService] Failed to load access requests via Backend API:', err);
             }
-        } catch (err) {
-            console.warn('[AdoGovernanceService] Failed to load access requests from ADO:', err);
+        }
+
+        if (this.pat) {
+            const projectEnc = encodeURIComponent(this.project);
+            const repoEnc = encodeURIComponent(this.repository);
+            const url = `https://dev.azure.com/${this.organization}/${projectEnc}/_apis/git/repositories/${repoEnc}/items?path=/governance/access-requests.json&versionDescriptor.version=${this.branch}&includeContent=true&api-version=7.0`;
+
+            try {
+                const data = await this.httpGetJsonAsync<any>(url);
+                let parsed = data;
+                if (data && typeof data.content === 'string') {
+                    try {
+                        parsed = JSON.parse(data.content);
+                    } catch (err) {
+                        console.debug('[EngineeringCommons] Handled error:', err);
+                    }
+                }
+                if (parsed && Array.isArray(parsed.requests)) {
+                    this.cachedRequests = parsed.requests;
+                    this.lastRequestsFetchMs = now;
+                    let list = this.cachedRequests;
+                    if (status) {
+                        list = list.filter(r => String(r.status).toLowerCase() === status.toLowerCase());
+                    }
+                    return list;
+                }
+            } catch (err) {
+                console.warn('[AdoGovernanceService] Failed to load access requests from ADO:', err);
+            }
         }
 
         if (this.cachedRequests.length === 0) {
             try {
                 const candidatePaths = [
                     path.join(process.cwd(), 'governance', 'access-requests.json'),
+                    path.join(__dirname, '..', '..', '..', 'resources', 'governance', 'access-requests.json'),
+                    path.join(__dirname, '..', '..', 'resources', 'governance', 'access-requests.json'),
                     path.join(__dirname, '..', '..', '..', 'governance', 'access-requests.json'),
                     path.join(__dirname, '..', '..', 'governance', 'access-requests.json')
                 ];
@@ -254,7 +419,7 @@ export class AdoGovernanceService {
                         const localData = JSON.parse(fs.readFileSync(p, 'utf-8'));
                         if (localData && Array.isArray(localData.requests)) {
                             this.cachedRequests = localData.requests;
-                            this.lastFetchMs = now;
+                            this.lastRequestsFetchMs = now;
                             let list = this.cachedRequests;
                             if (status) {
                                 list = list.filter(r => String(r.status).toLowerCase() === status.toLowerCase());
@@ -268,7 +433,11 @@ export class AdoGovernanceService {
             }
         }
 
-        return this.cachedRequests;
+        let list = this.cachedRequests;
+        if (status) {
+            list = list.filter(r => String(r.status).toLowerCase() === status.toLowerCase());
+        }
+        return list;
     }
 
     /**
@@ -393,6 +562,33 @@ export class AdoGovernanceService {
         const targetHash = AdoGovernanceService.computeUserHash(normEmail);
 
         try {
+            // 1. Primary path: sync/register user in ADO via Backend API (requires no local ADO PAT)
+            if (this.backendUrl) {
+                const syncRes = await this.backendRequestJson<any>('/api/auth/sync', 'POST', { email: normEmail });
+                if (syncRes.status >= 200 && syncRes.status < 300 && syncRes.data?.role) {
+                    await this.getUserRolesAsync(true);
+                    const matched = this.cachedRoles.find(r =>
+                        (r.userHash && r.userHash.toLowerCase() === targetHash) ||
+                        (r.userEmail && r.userEmail.toLowerCase() === normEmail)
+                    );
+                    if (matched) return matched;
+                    return {
+                        userEmail: syncRes.data.email || normEmail,
+                        userHash: targetHash,
+                        role: String(syncRes.data.role).toUpperCase(),
+                        isCertifiedReviewer: Boolean(syncRes.data.isCertifiedReviewer),
+                        grantedBy: 'SYSTEM',
+                        grantedAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString(),
+                        lastLoginAt: new Date().toISOString()
+                    };
+                }
+            }
+
+            if (!this.pat) {
+                return null;
+            }
+
             await this.getUserRolesAsync(true);
             await this.getAccessRequestsAsync(undefined, true);
 
@@ -642,6 +838,7 @@ export class AdoGovernanceService {
      * Atomic commit & push of governance files to Azure DevOps Git
      */
     private async pushGovernanceFilesAsync(comment: string): Promise<boolean> {
+        if (!this.pat) return false;
         if (this.isSyncing) return false;
         this.isSyncing = true;
 

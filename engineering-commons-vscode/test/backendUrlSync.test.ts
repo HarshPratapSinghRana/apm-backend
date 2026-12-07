@@ -13,6 +13,9 @@ import { ArtifactDetailsWebviewProvider } from '../src/views/artifactDetailsWebv
 import { ArtifactTreeDataProvider } from '../src/views/artifactTreeDataProvider';
 import { UsageDashboardWebviewProvider } from '../src/views/usageDashboardWebviewProvider';
 import { EngineeringCommonsSidebarWebviewProvider } from '../src/views/engineeringCommonsSidebarWebviewProvider';
+import { AdoTelemetryService, DEFAULT_TELEMETRY_SYNC_INTERVAL_MS } from '../src/services/adoTelemetryService';
+import { AdoGovernanceService } from '../src/services/adoGovernanceService';
+import { CompositeUsageClient, SharePointTelemetryService } from '../src/services/sharepoint/sharepointTelemetryService';
 import { MockAuthProvider, MockCliExecutor } from './mocks';
 
 describe('Remote Backend & Cloudflare Tunnel Dynamic Sync Tests', () => {
@@ -110,5 +113,28 @@ describe('Remote Backend & Cloudflare Tunnel Dynamic Sync Tests', () => {
         expect(pkg.contributes.commands.some((c: any) => c.command === 'engineeringCommons.setBackendUrl')).to.be.true;
         expect(pkg.contributes.configuration.properties['engineeringCommons.backendUrl']).to.exist;
         expect(pkg.activationEvents).to.include('onCommand:engineeringCommons.setBackendUrl');
+    });
+
+    it('8. AdoTelemetryService schedules 30-minute ADO sync and propagates backendUrl via CompositeUsageClient', () => {
+        expect(DEFAULT_TELEMETRY_SYNC_INTERVAL_MS).to.equal(30 * 60 * 1000);
+        const adoTelemetry = new AdoTelemetryService({ backendUrl: 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io' }, mockAuth);
+        const composite = new CompositeUsageClient(
+            new SharePointTelemetryService(undefined, mockAuth),
+            new HttpBackendUsageClient('https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io'),
+            adoTelemetry,
+            mockAuth
+        );
+
+        const updatedUrl = 'https://custom-backend.example.com';
+        composite.setBackendUrl(updatedUrl);
+        expect(composite.getBackendUrl()).to.equal(updatedUrl);
+        expect(adoTelemetry.getBackendUrl()).to.equal(updatedUrl);
+        adoTelemetry.dispose();
+    });
+
+    it('9. AdoGovernanceService supports backendUrl updates for zero-PAT team governance sync', () => {
+        const gov = new AdoGovernanceService(mockAuth, 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io');
+        gov.setBackendUrl('https://updated-gov.example.com/');
+        expect((gov as any).backendUrl).to.equal('https://updated-gov.example.com');
     });
 });
