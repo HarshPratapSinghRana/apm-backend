@@ -465,6 +465,7 @@ export class EngineeringCommonsSidebarWebviewProvider implements vscode.WebviewV
             this.lastMarketArtifactsFetchMs = 0;
             this.cachedBounties = [];
             this.lastBountiesFetchMs = 0;
+            this.bountyService.invalidateCache();
         }
         if (!this._view) return;
         try {
@@ -497,10 +498,12 @@ export class EngineeringCommonsSidebarWebviewProvider implements vscode.WebviewV
                     this.currentTab = resolved;
                     if (resolved === 'bounties') {
                         this.viewedBounties = true;
+                        this.lastBountiesFetchMs = 0;
+                        this.bountyService.invalidateCache();
                     } else if (resolved === 'my-work' || resolved === 'installed') {
                         this.viewedMyWork = true;
                     }
-                    await this.refresh(false);
+                    await this.refresh(resolved === 'bounties');
                 }
                 break;
 
@@ -1349,13 +1352,13 @@ export class EngineeringCommonsSidebarWebviewProvider implements vscode.WebviewV
                 myWork = this.cachedMyWork;
             } else {
                 try {
-                    bounties = await this.bountyService.getBountiesAsync();
+                    bounties = await this.bountyService.getBountiesAsync(undefined, undefined, force);
                 } catch {
                     bounties = [];
                 }
 
                 try {
-                    myWork = await this.bountyService.getMyWorkSummaryAsync();
+                    myWork = await this.bountyService.getMyWorkSummaryAsync(force);
                 } catch {
                     const userClaimed = bounties.filter(b => b.isClaimedByMe);
                     myWork = {

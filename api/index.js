@@ -1981,6 +1981,7 @@ app.post(['/api/artifacts/:artifactId/changes', '/api/reviews'], async (req, res
             rewardCredits: 120,
             status: 'Open',
             stage: 'InReview',
+            createdByEmail: email,
             relatedArtifactId: artifactId,
             reviewId: reviewId,
             dueInDays: 2,
@@ -1997,6 +1998,7 @@ app.post(['/api/artifacts/:artifactId/changes', '/api/reviews'], async (req, res
         existingBty.stage = 'InReview';
         existingBty.reviewId = reviewId;
         existingBty.relatedArtifactId = artifactId;
+        if (!existingBty.createdByEmail) existingBty.createdByEmail = email;
         if (existingBty.status === 'Completed') {
             existingBty.status = 'Open';
             existingBty.isClaimedByMe = false;
@@ -2318,7 +2320,8 @@ app.post(['/api/artifacts/check-duplicate', '/api/artifacts/:artifactId/check-du
 // ---------------------------------------------------------
 
 app.get('/api/bounties', async (req, res) => {
-    await loadGovernanceFromAdo();
+    const force = req.query.force === 'true' || req.query.force === '1';
+    await loadGovernanceFromAdo(force);
     const { category, stage } = req.query;
     let list = bountiesDb.map(b => ({ ...b }));
     if (category && category !== 'all') {
@@ -2328,6 +2331,11 @@ app.get('/api/bounties', async (req, res) => {
         list = list.filter(b => b.stage.toLowerCase() === stage.toLowerCase());
     }
 
+    if (force) {
+        res.setHeader('Cache-Control', 'no-store');
+        return res.json(list);
+    }
+
     const etag = `W/"bty-${Buffer.from(list.length + '-' + (list[0]?.updatedAt || list[0]?.createdAt || '0')).toString('base64')}"`;
     if (req.headers['if-none-match'] === etag) {
         return res.status(304).end();
@@ -2335,6 +2343,68 @@ app.get('/api/bounties', async (req, res) => {
     res.setHeader('ETag', etag);
     res.setHeader('Cache-Control', 'public, max-age=30, s-maxage=60');
     res.json(list);
+});
+
+app.post('/api/bounties', async (req, res) => {
+    await loadGovernanceFromAdo(true);
+    const caller = extractUserEmail(req);
+    const { title, description, category, credits, points, relatedArtifactId, dueInDays } = req.body || {};
+    if (!title) {
+        return res.status(400).json({ error: 'Bounty title is required.' });
+    }
+    const reward = Number(credits || points || 120);
+    const newBounty = {
+        id: `bty-${Date.now()}`,
+        title: String(title).trim(),
+        description: String(description || `Review or implement ${title}`).trim(),
+        category: category || 'Review',
+        credits: reward,
+        points: reward,
+        rewardCredits: reward,
+        status: 'Open',
+        stage: category === 'Review' ? 'InReview' : 'Open',
+        createdByEmail: caller !== 'anonymous' ? caller : undefined,
+        relatedArtifactId: relatedArtifactId || undefined,
+        dueInDays: Number(dueInDays || 2),
+        autoReleasesHours: 18,
+        createdAt: new Date().toISOString(),
+        isClaimedByMe: false,
+        canClaim: true,
+        canSubmitCode: false,
+        canReview: category === 'Review',
+        canRunTests: false
+    };
+    bountiesDb.unshift(newBounty);
+    await pushGovernanceToAdo();
+    res.status(201).json(newBounty);
+});
+
+app.delete('/api/bounties', async (req, res) => {
+    await loadGovernanceFromAdo(true);
+    if (!isAdminUser(req)) {
+        return res.status(403).json({ error: 'admin_role_required', detail: 'Admin privileges required to clear bounties.' });
+    }
+    const removedCount = bountiesDb.length;
+    bountiesDb = [];
+    await pushGovernanceToAdo();
+    res.json({ success: true, removedCount, bounties: [] });
+});
+
+app.delete('/api/bounties/:id', async (req, res) => {
+    await loadGovernanceFromAdo(true);
+    if (!isAdminUser(req)) {
+        return res.status(403).json({ error: 'admin_role_required', detail: 'Admin privileges required to delete bounties.' });
+    }
+    const cleanId = String(req.params.id || '').trim().toLowerCase();
+    const before = bountiesDb.length;
+    bountiesDb = bountiesDb.filter(b =>
+        String(b.id || '').toLowerCase() !== cleanId &&
+        String(b.relatedArtifactId || '').toLowerCase() !== cleanId
+    );
+    if (bountiesDb.length !== before) {
+        await pushGovernanceToAdo();
+    }
+    res.json({ success: true, removed: before - bountiesDb.length, bounties: bountiesDb });
 });
 
 app.get('/api/bounties/my-work', async (req, res) => {

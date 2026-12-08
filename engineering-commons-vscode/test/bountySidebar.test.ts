@@ -446,5 +446,15 @@ sample-package       package    1.0.0
         assert.ok(html.includes('Authentication Required'), 'My Work tab should show Authentication Required');
         assert.ok(!html.includes('Claimed bounties'), 'My Work tab should not show claimed bounties when logged out');
     });
+
+    it('24. BountyService.getBountiesAsync returns empty array when ADO/backend has no bounties (no hardcoded seed fallback)', async () => {
+        const svc = new BountyService(mockAuth, 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io');
+        (svc as any).requestJson = async () => ({ status: 200, data: [] });
+        (svc as any).adoGovernanceService.getBountiesFromAdoAsync = async () => [];
+        (svc as any).cachedBounties = null;
+
+        const bounties = await svc.getBountiesAsync(undefined, undefined, true);
+        assert.deepStrictEqual(bounties, [], 'Should return [] when remote returns [] without injecting mock seed bounties');
+    });
 });
 

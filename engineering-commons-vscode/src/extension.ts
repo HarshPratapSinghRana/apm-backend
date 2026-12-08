@@ -393,7 +393,7 @@ export function activate(context: vscode.ExtensionContext) {
         if (targetArtifact && typeof targetArtifact === 'string') {
             await executeContributeCommand(cliExecutor, authProvider, usageLogger, targetArtifact, cliExecutable);
             treeDataProvider.refresh();
-            if (sidebarWebviewProvider) sidebarWebviewProvider.refresh();
+            if (sidebarWebviewProvider) sidebarWebviewProvider.refresh(true);
         } else {
             await ContributeWebviewProvider.show(
                 context.extensionUri,
@@ -403,7 +403,7 @@ export function activate(context: vscode.ExtensionContext) {
                 cliExecutable,
                 () => {
                     treeDataProvider.refresh();
-                    if (sidebarWebviewProvider) sidebarWebviewProvider.refresh();
+                    if (sidebarWebviewProvider) sidebarWebviewProvider.refresh(true);
                 }
             );
         }

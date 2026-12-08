@@ -1141,18 +1141,36 @@ export class AdoGovernanceService {
     }
 
     /**
-     * Retrieves all bounties directly from Azure DevOps Git repository (/governance/bounties.json).
+     * Retrieves all bounties directly from Azure DevOps Git repository (/governance/bounties.json)
+     * or via Backend API /api/bounties when no local ADO PAT is configured.
      */
-    public async getBountiesFromAdoAsync(): Promise<any[]> {
-        try {
-            const data = await this.fetchAdoJsonFile('/governance/bounties.json');
-            if (data && Array.isArray(data.bounties) && data.bounties.length > 0) return data.bounties;
-            if (Array.isArray(data) && data.length > 0) return data;
-        } catch (err) {
-            console.debug('[AdoGovernanceService] Error fetching bounties from ADO, falling back:', err);
+    public async getBountiesFromAdoAsync(force = false): Promise<any[]> {
+        if (!(await this.isAuthenticated())) {
+            return [];
         }
 
-        // Fallback to local and bundled governance bounties
+        if (!this.pat && this.backendUrl) {
+            try {
+                const res = await this.backendRequestJson<any>(`/api/bounties${force ? '?force=true' : ''}`, 'GET');
+                if (res.status >= 200 && res.status < 300 && Array.isArray(res.data)) {
+                    return res.data;
+                }
+            } catch (err) {
+                console.debug('[AdoGovernanceService] Error fetching bounties via Backend API:', err);
+            }
+        }
+
+        if (this.pat) {
+            try {
+                const data = await this.fetchAdoJsonFile('/governance/bounties.json');
+                if (data && Array.isArray(data.bounties)) return data.bounties;
+                if (Array.isArray(data)) return data;
+            } catch (err) {
+                console.debug('[AdoGovernanceService] Error fetching bounties from ADO, falling back:', err);
+            }
+        }
+
+        // Offline fallback to local and bundled governance bounties
         try {
             const candidatePaths = [
                 path.join(process.cwd(), 'governance', 'bounties.json'),
@@ -1164,7 +1182,7 @@ export class AdoGovernanceService {
             for (const p of candidatePaths) {
                 if (fs.existsSync(p)) {
                     const localData = JSON.parse(fs.readFileSync(p, 'utf-8'));
-                    if (localData && Array.isArray(localData.bounties) && localData.bounties.length > 0) {
+                    if (localData && Array.isArray(localData.bounties)) {
                         return localData.bounties;
                     }
                 }

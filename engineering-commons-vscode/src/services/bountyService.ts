@@ -221,7 +221,7 @@ export class BountyService implements IBountyService {
         this.authProvider = authProvider;
         this.baseUrl = (baseUrl || 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io').replace(/\/+$/, '');
         this.spBountyService = new SharePointBountyService();
-        this.adoGovernanceService = new AdoGovernanceService(authProvider);
+        this.adoGovernanceService = new AdoGovernanceService(authProvider, this.baseUrl);
     }
 
     public invalidateCache(): void {
@@ -231,6 +231,7 @@ export class BountyService implements IBountyService {
 
     public setBackendUrl(url: string): void {
         this.baseUrl = (url || 'https://apm-backend.victoriouscoast-096f6287.eastasia.azurecontainerapps.io').replace(/\/+$/, '');
+        this.adoGovernanceService.setBackendUrl(this.baseUrl);
         this.invalidateCache();
     }
 
@@ -412,15 +413,35 @@ export class BountyService implements IBountyService {
         const userEmail = (await this.authProvider.getEmail()) || '';
 
         let bounties: BountyDto[] = [];
+        let fetchedFromRemote = false;
 
-        // 1. Primary Source: Authoritative Azure DevOps Git repository (/governance/bounties.json)
+        // 1. Primary Source: Backend API -> Azure DevOps Git (/governance/bounties.json)
         try {
-            const adoBounties = await this.adoGovernanceService.getBountiesFromAdoAsync();
-            if (Array.isArray(adoBounties) && adoBounties.length > 0) {
-                bounties = adoBounties.map(item => this.normalizeBounty(item, userEmail));
+            const url = new URL(`${this.baseUrl}/api/bounties`);
+            if (category) url.searchParams.append('category', category);
+            if (stage) url.searchParams.append('stage', stage);
+            if (force) url.searchParams.append('force', 'true');
+
+            const res = await this.requestJson<any[]>(url.toString(), 'GET', undefined, token);
+            if (res.status === 200 && Array.isArray(res.data)) {
+                fetchedFromRemote = true;
+                bounties = res.data.map(item => this.normalizeBounty(item, userEmail));
             }
-        } catch (adoErr) {
-            console.warn('[BountyService] Direct ADO Git fetch failed:', adoErr);
+        } catch {
+            // error fetching from backend
+        }
+
+        // 2. Secondary Source: Direct ADO Git repository (/governance/bounties.json)
+        if (!fetchedFromRemote) {
+            try {
+                const adoBounties = await this.adoGovernanceService.getBountiesFromAdoAsync(force);
+                if (Array.isArray(adoBounties)) {
+                    fetchedFromRemote = true;
+                    bounties = adoBounties.map(item => this.normalizeBounty(item, userEmail));
+                }
+            } catch (adoErr) {
+                console.warn('[BountyService] Direct ADO Git fetch failed:', adoErr);
+            }
         }
 
         // Check for any expired bounties in ADO Git and automatically release them
@@ -461,24 +482,8 @@ export class BountyService implements IBountyService {
             this.adoGovernanceService.releaseExpiredBountiesInAdoAsync().catch(() => {});
         }
 
-        // 2. Secondary Source: Backend API
-        if (bounties.length === 0) {
-            const url = new URL(`${this.baseUrl}/api/bounties`);
-            if (category) url.searchParams.append('category', category);
-            if (stage) url.searchParams.append('stage', stage);
-
-            try {
-                const res = await this.requestJson<any[]>(url.toString(), 'GET', undefined, token);
-                if (res.status === 200 && Array.isArray(res.data) && res.data.length > 0) {
-                    bounties = res.data.map(item => this.normalizeBounty(item, userEmail));
-                }
-            } catch {
-                // error fetching from backend
-            }
-        }
-
-        // 3. Tertiary Fallback: Local Workspace & Bundled Extension Governance Bounties
-        if (bounties.length === 0) {
+        // 3. Offline Fallback only when remote ADO/Backend was completely unreachable
+        if (!fetchedFromRemote && bounties.length === 0) {
             try {
                 const candidatePaths = [
                     path.join(process.cwd(), 'governance', 'bounties.json'),
@@ -490,7 +495,7 @@ export class BountyService implements IBountyService {
                 for (const p of candidatePaths) {
                     if (fs.existsSync(p)) {
                         const localData = JSON.parse(fs.readFileSync(p, 'utf-8'));
-                        if (localData && Array.isArray(localData.bounties) && localData.bounties.length > 0) {
+                        if (localData && Array.isArray(localData.bounties)) {
                             bounties = localData.bounties.map((item: any) => this.normalizeBounty(item, userEmail));
                             break;
                         }
@@ -499,42 +504,6 @@ export class BountyService implements IBountyService {
             } catch (err) {
                 console.debug('[BountyService] Local bounties fallback handled:', err);
             }
-        }
-
-        // 4. Default Seed Bounties: Guaranteed fallback so bounties are ALWAYS visible to all users
-        if (bounties.length === 0) {
-            bounties = [
-                this.normalizeBounty({
-                    id: 'bty-terraform-guard',
-                    title: 'Review terraform-compliance-guard agent',
-                    relatedArtifactId: 'terraform-compliance-guard',
-                    category: 'Review',
-                    credits: 160,
-                    rewardCredits: 160,
-                    points: 160,
-                    status: 'Open',
-                    stage: 'CodeGeneration',
-                    dueInDays: 2,
-                    autoReleasesHours: 18,
-                    description: 'Peer review Terraform Compliance Guard agent. Audit CIS benchmark checks, IAM privilege escalation checks, and policy rule definitions.',
-                    canClaim: true
-                }, userEmail),
-                this.normalizeBounty({
-                    id: 'bty-graphql-guardian',
-                    title: 'Review graphql-schema-guardian skill',
-                    relatedArtifactId: 'graphql-schema-guardian',
-                    category: 'Review',
-                    credits: 140,
-                    rewardCredits: 140,
-                    points: 140,
-                    status: 'Open',
-                    stage: 'CodeGeneration',
-                    dueInDays: 2,
-                    autoReleasesHours: 18,
-                    description: 'Peer review GraphQL Schema Guardian skill. Review AST breaking-change detection rules, Apollo Federation directive verifiers, and complexity analysis.',
-                    canClaim: true
-                }, userEmail)
-            ];
         }
 
         // 5. Merge with local claimed and completed state
