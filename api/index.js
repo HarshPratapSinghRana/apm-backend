@@ -433,6 +433,7 @@ async function loadGovernanceFromAdo(force = false) {
                         reason: v.reason || 'Verified Architectural Standard'
                     };
                 }
+                invalidateArtifactsCache();
             }
 
             const certTelData = certTelRes.status === 'fulfilled' ? certTelRes.value : null;
@@ -1051,21 +1052,26 @@ function invalidateArtifactsCache() {
 }
 
 app.get('/api/artifacts', async (req, res) => {
-    res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=120, stale-while-revalidate=300');
-    // Perform governance sync in background so catalog responds in sub-50ms
-    loadGovernanceFromAdo().catch(() => {});
+    const forceRefresh = String(req.query.force || '').toLowerCase() === 'true';
+    res.setHeader('Cache-Control', forceRefresh ? 'no-store' : 'public, max-age=60, s-maxage=120, stale-while-revalidate=300');
+    // Ensure governance/certification registry is loaded on cold start or forced refresh before computing isCertified
+    if (forceRefresh || !cachedArtifactsMaster || Object.keys(certificationRegistryDb).length === 0) {
+        await loadGovernanceFromAdo(forceRefresh).catch(() => {});
+    } else {
+        loadGovernanceFromAdo().catch(() => {});
+    }
 
     const hasQueryParams = Object.keys(req.query).length > 0;
     const now = Date.now();
 
     // Fast-path: HTTP 304 Not Modified if ETag matches and no custom filters requested
-    if (!hasQueryParams && cachedArtifactsMaster && cachedArtifactsEtag && req.headers['if-none-match'] === cachedArtifactsEtag) {
+    if (!forceRefresh && !hasQueryParams && cachedArtifactsMaster && cachedArtifactsEtag && req.headers['if-none-match'] === cachedArtifactsEtag) {
         return res.status(304).end();
     }
 
     try {
         let artifacts;
-        if (cachedArtifactsMaster && (now - cachedArtifactsTimestamp < CATALOG_MEMORY_TTL)) {
+        if (!forceRefresh && cachedArtifactsMaster && (now - cachedArtifactsTimestamp < CATALOG_MEMORY_TTL)) {
             artifacts = cachedArtifactsMaster;
         } else {
             const artifactsJsonDir = path.join(process.cwd(), 'artifacts-json');
