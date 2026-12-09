@@ -809,21 +809,13 @@ export class ArtifactDetailsWebviewProvider {
         }
 
         const isLeap = artifact.source === 'AI_LEAP' || String(artifact.source || '').toLowerCase().includes('leap') || artifact.name.startsWith('leap-');
-        if (isLeap) {
-            isCertified = true;
-            certificationStatus = 'CERTIFIED';
-            certificationBadge = 'Certified';
-            certifiedVersion = '1.0.0';
-            certificationReason = `Certified AI Leap Enterprise Solution for ${artifact.domain || 'Enterprise AI'}. Includes synthesized Copilot Agent prompt (.agent.md) and skills.`;
+        if (isLeap && !certificationReason) {
+            certificationReason = `AI Leap Enterprise Solution for ${artifact.domain || 'Enterprise AI'}. Includes synthesized Copilot Agent prompt (.agent.md) and skills.`;
         }
 
         const isPlaybook = isPlaybookArtifact(artifact);
-        if (isPlaybook) {
-            isCertified = true;
-            certificationStatus = 'CERTIFIED';
-            certificationBadge = 'Certified';
-            certifiedVersion = '1.0.0';
-            certificationReason = `Certified Prompt Playbook artifact from Azure BI & Data Engineering Playbook. Preserved 100% verbatim for Microsoft Fabric, Synapse, Databricks, and Copilot.`;
+        if (isPlaybook && !certificationReason) {
+            certificationReason = `Prompt Playbook artifact from Azure BI & Data Engineering Playbook. Preserved 100% verbatim for Microsoft Fabric, Synapse, Databricks, and Copilot.`;
         }
 
 

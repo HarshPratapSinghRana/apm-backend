@@ -154,4 +154,34 @@ accessibility-fix    agent      1.0.0
         const html = (detailsProvider as any).getHtmlForWebview(certifiedArtifact);
         assert.ok(html.includes('Revoke Certification'), 'Reviewer should see Revoke Certification button on certified artifact');
     });
+
+    it('Only the 7 official GitHub-sourced artifacts are marked certified in bundled catalog and governance registry', () => {
+        const fs = require('fs');
+        const path = require('path');
+        const expected = [
+            'caveman',
+            'chrome-devtools-mcp',
+            'github-mcp-server',
+            'playwright-mcp',
+            'ponytail',
+            'rtk',
+            'squeez'
+        ];
+
+        const masterPath = path.resolve(__dirname, '..', '..', 'resources', 'catalog', 'masterCatalog.json');
+        const master = JSON.parse(fs.readFileSync(masterPath, 'utf8'));
+        const certifiedInMaster = (Array.isArray(master) ? master : master.artifacts)
+            .filter((a: any) => Boolean(a.isCertified))
+            .map((a: any) => String(a.name || a.id).toLowerCase())
+            .sort();
+        assert.deepStrictEqual(certifiedInMaster, expected);
+
+        const govCertPath = path.resolve(__dirname, '..', '..', 'resources', 'governance', 'certifications.json');
+        const govCert = JSON.parse(fs.readFileSync(govCertPath, 'utf8'));
+        const certifiedInGov = Object.entries(govCert.certifications || {})
+            .filter(([, v]: [string, any]) => Boolean(v?.isCertified))
+            .map(([k]) => k.toLowerCase())
+            .sort();
+        assert.deepStrictEqual(certifiedInGov, expected);
+    });
 });

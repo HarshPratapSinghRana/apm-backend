@@ -1,670 +1,719 @@
 {
-  "updatedAt": "2026-11-17T05:17:11.206Z",
+  "updatedAt": "2026-12-09T10:41:25.676Z",
   "certifications": {
     "cloud-finops-sentinel": {
-      "isCertified": true,
-      "status": "CERTIFIED",
-      "certifiedAt": "2026-10-16T09:30:36.290Z",
+      "isCertified": false,
+      "status": "COMMUNITY",
+      "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Enterprise FinOps standard verified"
+      "reason": "Pending community certification"
     },
     "secops-threat-hunter": {
-      "isCertified": true,
-      "status": "CERTIFIED",
-      "certifiedAt": "2026-10-16T09:30:36.290Z",
+      "isCertified": false,
+      "status": "COMMUNITY",
+      "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Zero-Trust security standard verified"
+      "reason": "Pending community certification"
     },
     "playwright-e2e-synthesizer": {
-      "isCertified": true,
-      "status": "CERTIFIED",
-      "certifiedAt": "2026-10-16T09:30:36.290Z",
+      "isCertified": false,
+      "status": "COMMUNITY",
+      "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Automated E2E testing standard verified"
+      "reason": "Pending community certification"
     },
     "database-migration-guardian": {
-      "isCertified": true,
-      "status": "CERTIFIED",
-      "certifiedAt": "2026-10-16T09:30:36.290Z",
+      "isCertified": false,
+      "status": "COMMUNITY",
+      "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Zero-downtime database standard verified"
+      "reason": "Pending community certification"
     },
     "memory-mcp-server": {
-      "isCertified": true,
-      "status": "CERTIFIED",
-      "certifiedAt": "2026-10-16T09:37:43.139Z",
+      "isCertified": false,
+      "status": "COMMUNITY",
+      "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Anthropic Model Context Protocol standard verified"
+      "reason": "Pending community certification"
     },
     "system-architect-prompt": {
-      "isCertified": true,
-      "status": "CERTIFIED",
-      "certifiedAt": "2026-10-16T09:37:43.139Z",
+      "isCertified": false,
+      "status": "COMMUNITY",
+      "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Enterprise Architecture prompt standard verified"
+      "reason": "Pending community certification"
     },
     "git-smart-commit": {
-      "isCertified": true,
-      "status": "CERTIFIED",
-      "certifiedAt": "2026-10-16T09:37:43.139Z",
+      "isCertified": false,
+      "status": "COMMUNITY",
+      "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Conventional Commits tooling standard verified"
+      "reason": "Pending community certification"
     },
     "cip-telemetry-sdk": {
-      "isCertified": true,
-      "status": "CERTIFIED",
-      "certifiedAt": "2026-11-17T05:16:24.787Z",
+      "isCertified": false,
+      "status": "COMMUNITY",
+      "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "OpenTelemetry distributed tracing standard verified"
+      "reason": "Pending community certification"
     },
     "terraform-compliance-guard": {
-      "isCertified": true,
-      "status": "CERTIFIED",
-      "certifiedAt": "2026-11-17T05:16:24.787Z",
+      "isCertified": false,
+      "status": "COMMUNITY",
+      "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "CIS IaC compliance standard verified"
+      "reason": "Pending community certification"
     },
     "graphql-schema-guardian": {
-      "isCertified": true,
-      "status": "CERTIFIED",
-      "certifiedAt": "2026-11-17T05:16:24.787Z",
+      "isCertified": false,
+      "status": "COMMUNITY",
+      "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Apollo Federation schema standard verified"
+      "reason": "Pending community certification"
     },
     "design-reviewer": {
-      "isCertified": true,
-      "status": "CERTIFIED",
-      "certifiedAt": "2026-10-15T07:44:29.465Z",
+      "isCertified": false,
+      "status": "COMMUNITY",
+      "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Officially Gold Certified: Composite score 94.9/100, 0 fatal crashes, verified developer adoption."
+      "reason": "Pending community certification"
     },
     "accessibility-fix": {
-      "isCertified": true,
-      "status": "CERTIFIED",
-      "certifiedAt": "2026-10-15T07:44:29.459Z",
+      "isCertified": false,
+      "status": "COMMUNITY",
+      "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Officially Gold Certified: Composite score 97/100, 0 fatal crashes, verified developer adoption."
+      "reason": "Pending community certification"
     },
     "api-test-generator": {
-      "isCertified": true,
-      "status": "CERTIFIED",
-      "certifiedAt": "2026-10-15T07:44:29.460Z",
+      "isCertified": false,
+      "status": "COMMUNITY",
+      "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Officially Gold Certified: Composite score 94.6/100, 0 fatal crashes, verified developer adoption."
+      "reason": "Pending community certification"
     },
     "powerautomate-sync-engine": {
-      "isCertified": true,
-      "status": "CERTIFIED",
-      "certifiedAt": "2026-10-15T07:44:29.473Z",
+      "isCertified": false,
+      "status": "COMMUNITY",
+      "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Officially Gold Certified: Composite score 93.1/100, 0 fatal crashes, verified developer adoption."
+      "reason": "Pending community certification"
     },
     "apm-telemetry-sdk": {
-      "isCertified": true,
-      "status": "CERTIFIED",
-      "certifiedAt": "2026-10-16T09:37:43.139Z",
+      "isCertified": false,
+      "status": "COMMUNITY",
+      "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "OpenTelemetry distributed tracing standard verified"
+      "reason": "Pending community certification"
     },
     "accessibility-audit": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-agent-eval": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-agent-mart": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-ai-biller-timekeeper-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-ai-personal-stylist-shopping-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-angular-migration-tool": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-apm-active-production-monitoring": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "apm-db-explorer": {
-      "isCertified": true,
-      "status": "CERTIFIED",
-      "certifiedAt": "2026-10-15T07:44:29.461Z",
+      "isCertified": false,
+      "status": "COMMUNITY",
+      "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Officially Gold Certified: Composite score 91.4/100, 0 fatal crashes, verified developer adoption."
+      "reason": "Pending community certification"
     },
     "apm": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-automated-customer-service": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-automated-product-tag-generator": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "azure-cost-optimizer": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-certyfast": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "code-review": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-code-standards-reviewer-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-codeguardian": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-consumer-intelligence-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-copilot-accessibility-testing": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-copilot-code-upgrade": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-copilot-mcp-server": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-copilot-ui-testing": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-copilot-unit-testing": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "demo-skill": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-develop-fast": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-devops-powerbi-semantic-model": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-embedfast": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "enterprise-coding-standards": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-enterprise-knowledge-bot": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "enterprise-reviewer": {
-      "isCertified": true,
-      "status": "CERTIFIED",
-      "certifiedAt": "2026-10-15T07:44:29.467Z",
+      "isCertified": false,
+      "status": "COMMUNITY",
+      "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Officially Gold Certified: Composite score 94.6/100, 0 fatal crashes, verified developer adoption."
+      "reason": "Pending community certification"
     },
     "leap-executive-copilot-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-expense-forecaster": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-expense-trend-analyzer": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "find_agent_debug_logs": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-fraud-anomaly-detection-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "full-test-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-gdpr-compliance-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "github-assistant": {
-      "isCertified": true,
-      "status": "CERTIFIED",
-      "certifiedAt": "2026-10-15T07:44:29.467Z",
+      "isCertified": false,
+      "status": "COMMUNITY",
+      "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Officially Gold Certified: Composite score 93.1/100, 0 fatal crashes, verified developer adoption."
+      "reason": "Pending community certification"
     },
     "leap-hiring-support-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-inventory-overview-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-invoice-extraction-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-invoice-po-matching-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "kubernetes-security-auditor": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-launch-fast": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-legal-intake-routing": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-loadfast": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-loan-underwriting-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-loyalty-newsletter-enrollment-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-market-intelligence-pricing-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-mcp-chat-application": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-migratefast": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-monday-morning-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-new-hire-experience-and-onboarding-orchestration-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-pdf-extraction-utility": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-personalization-engine": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-planogram-compliance-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-poe-scanner": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-pre-sales-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-product-discovery-bot": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-rai-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-recruiter-copilot": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-smart-store-supplychain-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-synthetic-data-generation": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-vendor-invoice-reconciliation-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-vendor-receipt-scanner": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-video-generator-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-voice-faq-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "leap-wpp-pricing-optimizer-agent": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "postgres-mcp": {
-      "isCertified": true,
-      "status": "CERTIFIED",
-      "certifiedAt": "2026-10-15T07:44:29.472Z",
+      "isCertified": false,
+      "status": "COMMUNITY",
+      "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Officially Gold Certified: Composite score 92.6/100, 0 fatal crashes, verified developer adoption."
+      "reason": "Pending community certification"
     },
     "review-and-refactor": {
-      "isCertified": true,
-      "status": "CERTIFIED",
-      "certifiedAt": "2026-10-15T07:44:29.473Z",
+      "isCertified": false,
+      "status": "COMMUNITY",
+      "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Officially Gold Certified: Composite score 93.1/100, 0 fatal crashes, verified developer adoption."
+      "reason": "Pending community certification"
     },
     "run-linter": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "security-rules": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "security-scan": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "semantic-sql-optimizer": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "sql-optimizer": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "style-checker": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "time-mcp": {
-      "isCertified": true,
-      "status": "CERTIFIED",
-      "certifiedAt": "2026-10-15T07:44:29.473Z",
+      "isCertified": false,
+      "status": "COMMUNITY",
+      "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Officially Gold Certified: Composite score 94.2/100, 0 fatal crashes, verified developer adoption."
+      "reason": "Pending community certification"
     },
     "vp-agent": {
-      "isCertified": true,
-      "status": "CERTIFIED",
-      "certifiedAt": "2026-10-15T07:44:29.474Z",
+      "isCertified": false,
+      "status": "COMMUNITY",
+      "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Officially Gold Certified: Composite score 96.4/100, 0 fatal crashes, verified developer adoption."
+      "reason": "Pending community certification"
     },
     "leap-cip-active-production-monitoring": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
     },
     "cip-db-explorer": {
-      "isCertified": true,
-      "status": "CERTIFIED",
-      "certifiedAt": "2026-10-15T07:44:29.461Z",
+      "isCertified": false,
+      "status": "COMMUNITY",
+      "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Officially Gold Certified: Composite score 91.4/100, 0 fatal crashes, verified developer adoption."
+      "reason": "Pending community certification"
     },
     "cip": {
       "isCertified": false,
-      "status": "Community",
+      "status": "COMMUNITY",
       "certifiedAt": null,
       "certifiedVersion": "1.0.0",
-      "reason": "Passes static conformance checks; pending real-world adoption telemetry (< 10 runs)."
+      "reason": "Pending community certification"
+    },
+    "ponytail": {
+      "isCertified": true,
+      "status": "CERTIFIED",
+      "certifiedAt": "2026-12-09T10:41:25.676Z",
+      "certifiedVersion": "1.0.0",
+      "reason": "Official GitHub certified artifact"
+    },
+    "caveman": {
+      "isCertified": true,
+      "status": "CERTIFIED",
+      "certifiedAt": "2026-12-09T10:41:25.676Z",
+      "certifiedVersion": "1.0.0",
+      "reason": "Official GitHub certified artifact"
+    },
+    "squeez": {
+      "isCertified": true,
+      "status": "CERTIFIED",
+      "certifiedAt": "2026-12-09T10:41:25.676Z",
+      "certifiedVersion": "1.0.0",
+      "reason": "Official GitHub certified artifact"
+    },
+    "rtk": {
+      "isCertified": true,
+      "status": "CERTIFIED",
+      "certifiedAt": "2026-12-09T10:41:25.676Z",
+      "certifiedVersion": "1.0.0",
+      "reason": "Official GitHub certified artifact"
+    },
+    "playwright-mcp": {
+      "isCertified": true,
+      "status": "CERTIFIED",
+      "certifiedAt": "2026-12-09T10:41:25.676Z",
+      "certifiedVersion": "1.0.0",
+      "reason": "Official GitHub certified artifact"
+    },
+    "github-mcp-server": {
+      "isCertified": true,
+      "status": "CERTIFIED",
+      "certifiedAt": "2026-12-09T10:41:25.676Z",
+      "certifiedVersion": "1.0.0",
+      "reason": "Official GitHub certified artifact"
+    },
+    "chrome-devtools-mcp": {
+      "isCertified": true,
+      "status": "CERTIFIED",
+      "certifiedAt": "2026-12-09T10:41:25.676Z",
+      "certifiedVersion": "1.0.0",
+      "reason": "Official GitHub certified artifact"
     }
   }
 }

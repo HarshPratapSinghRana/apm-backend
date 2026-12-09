@@ -11,7 +11,7 @@
     "tags": [],
     "useCases": [],
     "keyFeatures": [],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install architecture-reviewer",
     "copilotPrompt": "@architecture-reviewer Review our distributed microservices design in this repository. Analyze potential single points of failure (SPOFs), assess our consistency model (ACID vs BASE with Saga pattern), and verify that our API contracts adhere to Zero-Trust security and high-availability standards.",
     "files": [
@@ -33,7 +33,7 @@
     "tags": [],
     "useCases": [],
     "keyFeatures": [],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install cpp-reviewer",
     "copilotPrompt": "@cpp-reviewer Audit this C++ network parser and ring buffer for buffer overflows, Use-After-Free (UAF), double-free, and lifetime dangling pointer errors.",
     "files": [
@@ -55,7 +55,7 @@
     "tags": [],
     "useCases": [],
     "keyFeatures": [],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install csharp-reviewer",
     "copilotPrompt": "@csharp-reviewer Review this ASP.NET Core controller and repository for memory allocation bottlenecks, async state machine overhead, and Entity Framework Core N+1 queries.",
     "files": [
@@ -83,7 +83,7 @@
     ],
     "useCases": [],
     "keyFeatures": [],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install engineering-commons-advisor",
     "copilotPrompt": "/engineering-commons-advisor Recommend the best certified AI artifacts, skills, and MCP servers for my active workspace and project requirements.",
     "files": [
@@ -105,7 +105,7 @@
     "tags": [],
     "useCases": [],
     "keyFeatures": [],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install go-reviewer",
     "copilotPrompt": "@go-reviewer Inspect this Go gRPC service and worker pool for goroutine leaks, unbuffered channel deadlocks, and race conditions.",
     "files": [
@@ -127,7 +127,7 @@
     "tags": [],
     "useCases": [],
     "keyFeatures": [],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install java-reviewer",
     "copilotPrompt": "@java-reviewer Audit this Spring Boot REST controller and JPA repository for Hibernate N+1 queries, Spring Security 6 authorization bypasses, and Virtual Thread pinning."
   },
@@ -143,7 +143,7 @@
     "tags": [],
     "useCases": [],
     "keyFeatures": [],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install python-reviewer",
     "copilotPrompt": "@python-reviewer Review this FastAPI router and Pandas data pipeline for subprocess injection risks, pickle deserialization vulnerabilities, and memory profiling bottlenecks."
   },
@@ -159,7 +159,7 @@
     "tags": [],
     "useCases": [],
     "keyFeatures": [],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install typescript-reviewer",
     "copilotPrompt": "@typescript-reviewer Review this React custom hook and Next.js Server Action for memory leaks, hydration mismatches, and type safety (any elimination)."
   },
@@ -191,7 +191,7 @@
     "tags": [],
     "useCases": [],
     "keyFeatures": [],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install api-test-generator",
     "copilotPrompt": "/api-test-generator Parse our swagger.json specification and generate comprehensive integration test suites with edge cases, happy paths, and error scenarios."
   },
@@ -272,7 +272,7 @@
       "Verifying Relay Cursor Connection pagination specs"
     ],
     "keyFeatures": [],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install graphql-schema-guardian",
     "copilotPrompt": "/graphql-schema-guardian Execute automated workflow to semantic breaking change detection on the active project files."
   },
@@ -426,7 +426,7 @@
       "Screen Reader Semantic Landmark Verification",
       "Automated Remediation Diff Recommendation"
     ],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install accessibility-audit",
     "files": [
       {
@@ -474,7 +474,7 @@
       "ARIA roles audit",
       "Keyboard navigation"
     ],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install accessibility-fix",
     "files": [
       {
@@ -968,7 +968,7 @@
       "Policy information automation",
       "Multi-channel support integration"
     ],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install automated-customer-service",
     "files": [
       {
@@ -1199,7 +1199,7 @@
       "Orphaned disk cleanup",
       "Reservation recommendations"
     ],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install azure-cost-optimizer",
     "files": [
       {
@@ -1237,7 +1237,7 @@
       "Preserves exact errors & code",
       "Multiple intensity levels"
     ],
-    "isCertified": false,
+    "isCertified": true,
     "installCommand": "engineering-commons install caveman",
     "files": [
       {
@@ -1280,7 +1280,7 @@
       "Network waterfall and timing inspection",
       "Lighthouse accessibility and performance diagnostics"
     ],
-    "isCertified": false,
+    "isCertified": true,
     "installCommand": "engineering-commons install chrome-devtools-mcp",
     "files": [
       {
@@ -1315,7 +1315,7 @@
     "tags": [],
     "useCases": [],
     "keyFeatures": [],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install cloud-finops-sentinel",
     "files": [
       {
@@ -1403,7 +1403,7 @@
       "Real-time AgentActivityFeed, circular HealthScoreRing gauge, syntax-highlighted CodeBlock, and tabbed results (Overview / Findings / Metrics / Senior Review) in the React frontend",
       "FastAPI backend with versioned API, async subprocess runner for tool execution, and structured logging"
     ],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install code-standards-reviewer-agent",
     "files": [
       {
@@ -1467,7 +1467,7 @@
       "Organization and repository-level preference layers with persistent project memory for context-aware reviews",
       "Sparse checkout support for large repositories and changes-only review scope"
     ],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install codeguardian",
     "files": [
       {
@@ -1875,7 +1875,7 @@
     "tags": [],
     "useCases": [],
     "keyFeatures": [],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install database-migration-guardian",
     "files": [
       {
@@ -1961,7 +1961,7 @@
       "Minimal root-cause code patch formulation",
       "Automated regression verification"
     ],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install debugging-assistant",
     "files": [
       {
@@ -1997,7 +1997,7 @@
       "Contrast check",
       "Responsive validation"
     ],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install design-reviewer",
     "files": [
       {
@@ -2040,7 +2040,7 @@
       "Code annotation and pseudocode generation",
       "Project wiki and code repo context integration"
     ],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install develop-fast",
     "files": [
       {
@@ -2160,7 +2160,7 @@
       "Enforces non-root user execution and strips unnecessary build tools",
       "Validates healthcheck directives and Graceful Termination signal handling"
     ],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install docker-container-optimizer",
     "files": [
       {
@@ -2236,7 +2236,7 @@
       "Excel/CSV agent with TF-IDF similarity search for structured tabular data queries",
       "Citation support with confidence scores, background indexing progress tracking, and conversation memory"
     ],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install enterprise-knowledge-bot",
     "files": [
       {
@@ -2296,7 +2296,7 @@
       "Outputs directly into JSON fixtures, SQL INSERT batches, or C# factory builders",
       "Supports localized datasets across international address and phone formats"
     ],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install enterprise-mock-data-generator",
     "files": [
       {
@@ -2331,7 +2331,7 @@
       "Policy enforcement",
       "Automated feedback"
     ],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install enterprise-reviewer",
     "files": [
       {
@@ -2855,7 +2855,7 @@
       "Commit search and branch management",
       "Streamable HTTP and stdio transport support"
     ],
-    "isCertified": false,
+    "isCertified": true,
     "installCommand": "engineering-commons install github-mcp-server",
     "files": [
       {
@@ -3196,7 +3196,7 @@
       "Resource limits validation",
       "RBAC audit"
     ],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install kubernetes-security-auditor",
     "files": [
       {
@@ -3243,7 +3243,7 @@
       "Community-driven ratings and reviews for quality assessment",
       "Professional dashboard for browsing and managing AI assets"
     ],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install launch-fast",
     "files": [
       {
@@ -4724,7 +4724,7 @@
       "Deep checks for thread-safety, SQL injection, XSS, and unhandled null exceptions",
       "Custom enterprise rule enforcement matching corporate engineering standards"
     ],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install open-code-reviewer",
     "files": [
       {
@@ -10823,7 +10823,7 @@
       "Automated form submission and navigation",
       "Console error and network request capture"
     ],
-    "isCertified": false,
+    "isCertified": true,
     "installCommand": "engineering-commons install playwright-mcp",
     "files": [
       {
@@ -10944,7 +10944,7 @@
       "Zero superfluous abstraction",
       "Edge-case correctness"
     ],
-    "isCertified": false,
+    "isCertified": true,
     "installCommand": "engineering-commons install ponytail",
     "files": [
       {
@@ -11022,7 +11022,7 @@
       "Design patterns check",
       "Security reviews"
     ],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install review-and-refactor",
     "files": [
       {
@@ -11065,7 +11065,7 @@
       "Test runner summarization",
       "Sub-millisecond execution"
     ],
-    "isCertified": false,
+    "isCertified": true,
     "installCommand": "engineering-commons install rtk",
     "files": [
       {
@@ -11108,7 +11108,7 @@
       "Auto-formatting",
       "Lint report"
     ],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install run-linter",
     "files": [
       {
@@ -11135,7 +11135,7 @@
     "tags": [],
     "useCases": [],
     "keyFeatures": [],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install secops-threat-hunter",
     "files": [
       {
@@ -11214,7 +11214,7 @@
       "Password scanner",
       "Pre-commit hook"
     ],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install security-scan",
     "files": [
       {
@@ -11295,7 +11295,7 @@
       "Automated test coverage gap analysis",
       "Prioritized, actionable remediation code diffs"
     ],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install senior-code-reviewer",
     "files": [
       {
@@ -11416,7 +11416,7 @@
       "Exact identifier preservation",
       "Net-loss guard"
     ],
-    "isCertified": false,
+    "isCertified": true,
     "installCommand": "engineering-commons install squeez",
     "files": [
       {
@@ -11726,7 +11726,7 @@
       "Automated visual regression and DOM assertion patterns",
       "Failure diagnosis and actionable test remediation"
     ],
-    "isCertified": true,
+    "isCertified": false,
     "installCommand": "engineering-commons install webapp-testing",
     "files": [
       {

@@ -182,22 +182,28 @@ let accessRequestsCache = [];
 let artifactChangesDb = [];
 let bountiesDb = [];
 
-let certificationsDb = {
-    'cloud-finops-sentinel': { isCertified: true, status: 'CERTIFIED', certifiedAt: new Date().toISOString(), certifiedVersion: '1.0.0', reason: 'Enterprise FinOps standard verified' },
-    'secops-threat-hunter': { isCertified: true, status: 'CERTIFIED', certifiedAt: new Date().toISOString(), certifiedVersion: '1.0.0', reason: 'Zero-Trust security standard verified' },
-    'playwright-e2e-synthesizer': { isCertified: true, status: 'CERTIFIED', certifiedAt: new Date().toISOString(), certifiedVersion: '1.0.0', reason: 'Automated E2E testing standard verified' },
-    'database-migration-guardian': { isCertified: true, status: 'CERTIFIED', certifiedAt: new Date().toISOString(), certifiedVersion: '1.0.0', reason: 'Zero-downtime database standard verified' },
-    'memory-mcp-server': { isCertified: true, status: 'CERTIFIED', certifiedAt: new Date().toISOString(), certifiedVersion: '1.0.0', reason: 'Anthropic Model Context Protocol standard verified' },
-    'system-architect-prompt': { isCertified: true, status: 'CERTIFIED', certifiedAt: new Date().toISOString(), certifiedVersion: '1.0.0', reason: 'Enterprise Architecture prompt standard verified' },
-    'git-smart-commit': { isCertified: true, status: 'CERTIFIED', certifiedAt: new Date().toISOString(), certifiedVersion: '1.0.0', reason: 'Conventional Commits tooling standard verified' },
-    'cip-telemetry-sdk': { isCertified: true, status: 'CERTIFIED', certifiedAt: new Date().toISOString(), certifiedVersion: '1.0.0', reason: 'OpenTelemetry distributed tracing standard verified' },
-    'terraform-compliance-guard': { isCertified: true, status: 'CERTIFIED', certifiedAt: new Date().toISOString(), certifiedVersion: '1.0.0', reason: 'CIS IaC compliance standard verified' },
-    'graphql-schema-guardian': { isCertified: true, status: 'CERTIFIED', certifiedAt: new Date().toISOString(), certifiedVersion: '1.0.0', reason: 'Apollo Federation schema standard verified' },
-    'design-reviewer': { isCertified: true, status: 'CERTIFIED', certifiedAt: new Date().toISOString(), certifiedVersion: '1.2.0', reason: 'Official standard verified' },
-    'accessibility-fix': { isCertified: true, status: 'CERTIFIED', certifiedAt: new Date().toISOString(), certifiedVersion: '1.0.0', reason: 'WCAG 2.1 AA certified' },
-    'api-test-generator': { isCertified: true, status: 'CERTIFIED', certifiedAt: new Date().toISOString(), certifiedVersion: '1.0.0', reason: 'Automated REST testing standard' },
-    'powerautomate-sync-engine': { isCertified: true, status: 'CERTIFIED', certifiedAt: new Date().toISOString(), certifiedVersion: '1.2.0', reason: 'Enterprise automation standard' }
-};
+const OFFICIAL_CERTIFIED_GITHUB_ARTIFACTS = [
+    'ponytail',
+    'caveman',
+    'squeez',
+    'rtk',
+    'playwright-mcp',
+    'github-mcp-server',
+    'chrome-devtools-mcp'
+];
+
+let certificationsDb = Object.fromEntries(
+    OFFICIAL_CERTIFIED_GITHUB_ARTIFACTS.map(id => [
+        id,
+        {
+            isCertified: true,
+            status: 'CERTIFIED',
+            certifiedAt: new Date().toISOString(),
+            certifiedVersion: '1.0.0',
+            reason: 'Official GitHub certified artifact'
+        }
+    ])
+);
 
 // ---------------------------------------------------------
 // ADO-Backed Enterprise AI Artifact Certification State
@@ -1343,19 +1349,6 @@ async function resolveArtifactCertification(rawId) {
         }
     } catch (err) { console.debug('[EngineeringCommons] Handled error:', err.message); }
 
-    const clean = safeId.toLowerCase();
-    const isLeap = clean.startsWith('leap-') || clean.includes('leap');
-    if (isLeap) {
-        return {
-            artifactId: safeId,
-            isCertified: true,
-            status: 'CERTIFIED',
-            badge: 'Certified',
-            certifiedVersion: '1.0.0',
-            compositeScore: 95,
-            reason: 'Certified AI Leap Enterprise Solution.'
-        };
-    }
     return null;
 }
 
@@ -1648,6 +1641,8 @@ app.get(['/api/artifacts/:id/download', '/api/artifacts/:id/zip', '/api/artifact
     );
     if (leapMatch) {
         const artName = leapMatch.rawId || leapMatch.name || leapMatch.id || id;
+        const cleanArtKey = artName.replace(/^leap-/, '').toLowerCase();
+        const isCert = Boolean(certificationRegistryDb[cleanArtKey]?.isCertified || certificationsDb[cleanArtKey]?.isCertified);
         return res.json({
             id: leapMatch.id,
             name: artName,
@@ -1656,7 +1651,7 @@ app.get(['/api/artifacts/:id/download', '/api/artifacts/:id/zip', '/api/artifact
             description: leapMatch.description,
             domain: leapMatch.domain,
             source: 'AI_LEAP',
-            isCertified: true,
+            isCertified: isCert,
             files: leapMatch.files,
             content: JSON.stringify({
                 name: artName,
@@ -1700,7 +1695,13 @@ app.get(['/api/artifacts/:id/download', '/api/artifacts/:id/zip', '/api/artifact
     );
     if (catalogMatch) {
         const rawArtName = (catalogMatch.name || id).replace(/^leap-/, '');
+        const cleanArtKey = rawArtName.toLowerCase();
         const artFiles = catalogMatch.files || [];
+        const isCert = Boolean(
+            certificationRegistryDb[cleanArtKey]?.isCertified ??
+            certificationsDb[cleanArtKey]?.isCertified ??
+            catalogMatch.isCertified
+        );
         return res.json({
             id: catalogMatch.id || id,
             name: rawArtName,
@@ -1709,7 +1710,7 @@ app.get(['/api/artifacts/:id/download', '/api/artifacts/:id/zip', '/api/artifact
             description: catalogMatch.description || '',
             domain: catalogMatch.domain || 'General',
             source: catalogMatch.source || 'AI_LEAP',
-            isCertified: true,
+            isCertified: isCert,
             files: artFiles,
             content: JSON.stringify({
                 name: rawArtName,
@@ -3676,6 +3677,112 @@ app.post('/api/certifications/revoke/:artifactId', (req, res) => {
     res.json({
         success: true,
         ...updatedRecord
+    });
+});
+
+app.post('/api/certifications/reset-whitelist', async (req, res) => {
+    if (!isAdminUser(req)) {
+        return res.status(403).json({ error: 'admin_required', detail: 'Only Admins can reset certified artifact whitelist.' });
+    }
+    const reviewer = extractUserEmail(req);
+    const requestedIds = Array.isArray(req.body?.certifiedIds) && req.body.certifiedIds.length > 0
+        ? req.body.certifiedIds
+        : OFFICIAL_CERTIFIED_GITHUB_ARTIFACTS;
+    const whitelistSet = new Set(requestedIds.map(x => String(x || '').replace(/^leap-/, '').toLowerCase().trim()).filter(Boolean));
+    const nowIso = new Date().toISOString();
+
+    for (const [k, v] of Object.entries(certificationRegistryDb)) {
+        const clean = k.replace(/^leap-/, '').toLowerCase().trim();
+        const allow = whitelistSet.has(clean);
+        certificationRegistryDb[k] = {
+            ...v,
+            artifactId: v?.artifactId || clean,
+            isCertified: allow,
+            badge: allow ? 'Certified' : 'Community',
+            status: allow ? 'Certified (Gold)' : 'Community (Insufficient Telemetry)',
+            certifiedAt: allow ? (v?.certifiedAt || nowIso) : null,
+            certifiedVersion: allow ? (v?.certifiedVersion || v?.version || '1.0.0') : (v?.version || '1.0.0'),
+            reason: allow ? 'Official GitHub certified artifact' : 'Pending community certification'
+        };
+    }
+
+    for (const [k, v] of Object.entries(certificationsDb)) {
+        const clean = k.replace(/^leap-/, '').toLowerCase().trim();
+        const allow = whitelistSet.has(clean);
+        certificationsDb[k] = {
+            ...v,
+            isCertified: allow,
+            status: allow ? 'CERTIFIED' : 'COMMUNITY',
+            certifiedAt: allow ? (v?.certifiedAt || nowIso) : null,
+            certifiedVersion: allow ? (v?.certifiedVersion || '1.0.0') : (v?.certifiedVersion || '1.0.0'),
+            reason: allow ? 'Official GitHub certified artifact' : 'Pending community certification'
+        };
+    }
+
+    for (const id of whitelistSet) {
+        const prev = certificationRegistryDb[id] || {};
+        certificationRegistryDb[id] = {
+            ...prev,
+            artifactId: id,
+            name: id,
+            badge: 'Certified',
+            status: 'Certified (Gold)',
+            isCertified: true,
+            certifiedAt: prev.certifiedAt || nowIso,
+            certifiedByEmail: reviewer,
+            certifiedVersion: prev.certifiedVersion || prev.version || '1.0.0',
+            reason: 'Official GitHub certified artifact'
+        };
+        certificationsDb[id] = {
+            isCertified: true,
+            status: 'CERTIFIED',
+            certifiedAt: certificationRegistryDb[id].certifiedAt,
+            certifiedVersion: certificationRegistryDb[id].certifiedVersion,
+            reason: 'Official GitHub certified artifact'
+        };
+    }
+
+    cachedArtifactsMaster = null;
+    cachedArtifactsTimestamp = 0;
+
+    // Also update /catalog.json on ADO if present so extension ADO catalog overlay stays in sync
+    let catalogUpdated = false;
+    try {
+        const adoCatalog = await fetchAdoFile('/catalog.json');
+        if (adoCatalog) {
+            const list = Array.isArray(adoCatalog) ? adoCatalog : (Array.isArray(adoCatalog.artifacts) ? adoCatalog.artifacts : null);
+            if (list) {
+                for (const item of list) {
+                    const clean = String(item?.name || item?.id || '').replace(/^leap-/, '').toLowerCase().trim();
+                    const allow = whitelistSet.has(clean);
+                    item.isCertified = allow;
+                    if ('certified' in item) item.certified = allow;
+                }
+                if (!Array.isArray(adoCatalog)) {
+                    adoCatalog.updatedAt = nowIso;
+                }
+                catalogUpdated = await pushAdoCertificationItem(
+                    '/catalog.json',
+                    adoCatalog,
+                    `[Certification Whitelist] Restrict certified badge to ${whitelistSet.size} official GitHub artifacts`
+                );
+            }
+        }
+    } catch (err) {
+        console.warn('[Certification] Failed to sync /catalog.json on ADO:', err.message);
+    }
+
+    const pushedGovernance = await pushGovernanceToAdo();
+    const certifiedIds = Object.entries(certificationRegistryDb)
+        .filter(([, v]) => Boolean(v?.isCertified))
+        .map(([k]) => k);
+
+    res.json({
+        success: true,
+        certifiedCount: certifiedIds.length,
+        certifiedIds,
+        catalogUpdated,
+        pushedGovernance
     });
 });
 
